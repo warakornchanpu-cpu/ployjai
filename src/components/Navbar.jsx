@@ -63,7 +63,7 @@ export default function Navbar() {
               onClick={logout}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/40 bg-[#F2B5D4]/15 px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#F2B5D4]/28 cursor-pointer"
             >
-              <Icon icon="ph:sign-out-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
+              <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
               <span>ออกจากระบบ</span>
             </button>
           ) : (
@@ -72,7 +72,7 @@ export default function Navbar() {
               onClick={() => navigate('/auth')}
               className="hidden sm:inline-flex items-center gap-1.5 btn-mint px-3.5 lg:px-4 py-1.5 text-xs lg:text-sm whitespace-nowrap cursor-pointer"
             >
-              <Icon icon="ph:sign-in-duotone" className="h-4 w-4 shrink-0" />
+              <Icon icon="solar:login-2-bold-duotone" className="h-4 w-4 shrink-0" />
               <span>เข้าสู่ระบบ</span>
             </button>
           )}
@@ -85,7 +85,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             className="inline-flex md:hidden items-center justify-center rounded-xl border border-white/15 bg-white/5 p-2 text-[#FAF7FF] cursor-pointer"
           >
-            <Icon icon={mobileOpen ? 'ph:x-bold' : 'ph:list-bold'} className="h-5 w-5" />
+            <Icon icon={mobileOpen ? 'solar:close-circle-bold-duotone' : 'solar:hamburger-menu-bold-duotone'} className="h-5 w-5" />
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@ export default function Navbar() {
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#F2B5D4]/40 bg-[#F2B5D4]/15 px-4 py-2.5 text-sm font-medium text-[#FAF7FF]"
                 >
-                  <Icon icon="ph:sign-out-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+                  <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
                   <span>ออกจากระบบ</span>
                 </button>
               ) : (
@@ -134,7 +134,7 @@ export default function Navbar() {
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 btn-mint px-4 py-2.5 text-sm"
                 >
-                  <Icon icon="ph:sign-in-duotone" className="h-4 w-4" />
+                  <Icon icon="solar:login-2-bold-duotone" className="h-4 w-4" />
                   <span>เข้าสู่ระบบ</span>
                 </button>
               )}

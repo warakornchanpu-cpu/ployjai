@@ -15,7 +15,7 @@ function walk(dir) {
 }
 
 const iconIds = new Set();
-const regex = /['"`]((?:ph|ri|logos):[a-z0-9-]+)['"`]/g;
+const regex = /['"`]((?:solar|ri|logos):[a-z0-9-]+)['"`]/g;
 for (const file of walk(srcDir)) {
   const code = fs.readFileSync(file, 'utf8');
   for (const match of code.matchAll(regex)) {
@@ -24,7 +24,7 @@ for (const file of walk(srcDir)) {
 }
 
 const sets = {
-  ph: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@iconify-json/ph/icons.json'), 'utf8')),
+  solar: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@iconify-json/solar/icons.json'), 'utf8')),
   ri: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@iconify-json/ri/icons.json'), 'utf8')),
   logos: JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@iconify-json/logos/icons.json'), 'utf8')),
 };
@@ -48,7 +48,7 @@ for (const fullId of [...iconIds].sort()) {
   grouped[prefix].icons[name] = iconData;
 }
 
-const outCode = `// Pre-bundled Iconify icon subset from https://icon-sets.iconify.design/ (ph, ri, logos) for instant 0ms rendering.
+const outCode = `// Pre-bundled Iconify icon subset from https://icon-sets.iconify.design/ (solar bold-duotone, ri, logos) for instant 0ms rendering.
 import { addCollection } from '@iconify/react';
 
 const COLLECTIONS = ${JSON.stringify(Object.values(grouped), null, 2)};

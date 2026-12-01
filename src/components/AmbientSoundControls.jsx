@@ -13,7 +13,7 @@ export default function AmbientSoundControls({ compact = false }) {
     >
       {!compact && (
         <Icon
-          icon="ph:speaker-high-duotone"
+          icon="solar:volume-loud-bold-duotone"
           className="ml-1.5 hidden xl:inline h-4 w-4 text-[#DCD2F5]"
         />
       )}
@@ -29,7 +29,7 @@ export default function AmbientSoundControls({ compact = false }) {
             : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
         }`}
       >
-        <Icon icon="ph:cloud-rain-duotone" className="h-4 w-4 shrink-0" />
+        <Icon icon="solar:cloud-rain-bold-duotone" className="h-4 w-4 shrink-0" />
         {!compact && <span className="hidden lg:inline">เสียงฝน</span>}
       </button>
 
@@ -45,7 +45,7 @@ export default function AmbientSoundControls({ compact = false }) {
             : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
         }`}
       >
-        <Icon icon="ph:headphones-duotone" className="h-4 w-4 shrink-0" />
+        <Icon icon="solar:headphones-round-bold-duotone" className="h-4 w-4 shrink-0" />
         {!compact && <span className="hidden lg:inline">Lofi</span>}
       </button>
     </div>

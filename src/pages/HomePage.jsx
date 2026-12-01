@@ -8,9 +8,9 @@ import VentToVoidModal from '../components/VentToVoidModal';
 import { useApp } from '../context/AppContext';
 
 const MOOD_TAGS = [
-  { label: 'เหนื่อย', icon: 'ph:battery-low-duotone' },
-  { label: 'เหงา', icon: 'ph:cloud-moon-duotone' },
-  { label: 'เครียด', icon: 'ph:cloud-lightning-duotone' },
+  { label: 'เหนื่อย', icon: 'solar:battery-low-minimalistic-bold-duotone' },
+  { label: 'เหงา', icon: 'solar:cloudy-moon-bold-duotone' },
+  { label: 'เครียด', icon: 'solar:cloud-storm-bold-duotone' },
 ];
 
 export default function HomePage() {
@@ -65,8 +65,8 @@ export default function HomePage() {
               <Icon
                 icon={
                   moderationNotice.type === 'banned'
-                    ? 'ph:warning-octagon-duotone'
-                    : 'ph:shield-check-duotone'
+                    ? 'solar:danger-triangle-bold-duotone'
+                    : 'solar:shield-check-bold-duotone'
                 }
                 className={`h-5 w-5 shrink-0 ${
                   moderationNotice.type === 'banned' ? 'text-[#F2B5D4]' : 'text-[#D6C2FF]'
@@ -80,7 +80,7 @@ export default function HomePage() {
               aria-label="ปิดข้อความแจ้งเตือน"
               className="rounded-full p-1 text-[#DCD2F5] hover:text-[#FAF7FF] cursor-pointer"
             >
-              <Icon icon="ph:x-bold" className="h-3.5 w-3.5" />
+              <Icon icon="solar:close-circle-bold-duotone" className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
@@ -90,7 +90,7 @@ export default function HomePage() {
           {/* Headline */}
           <div className="space-y-3 sm:space-y-3.5 md:col-span-7 md:row-start-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#C8B6FF]/25 bg-[#362A5E]/55 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[#E0D7FF] backdrop-blur-md">
-              <Icon icon="ph:sparkle-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+              <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
               <span>Anonymous 1-on-1 Peer Support · ปกปิดตัวตน 100%</span>
             </div>
 
@@ -126,7 +126,7 @@ export default function HomePage() {
                   }`}
                 >
                   <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D6C2FF]/20 text-[#D6C2FF]">
-                    <Icon icon="ph:feather-duotone" className="h-5 w-5" />
+                    <Icon icon="solar:feather-bold-duotone" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -158,7 +158,7 @@ export default function HomePage() {
                   }`}
                 >
                   <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
-                    <Icon icon="ph:ear-duotone" className="h-5 w-5" />
+                    <Icon icon="solar:headphones-round-sound-bold-duotone" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -224,7 +224,7 @@ export default function HomePage() {
                   onClick={handleStartChat}
                   className="btn-mint w-full flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base cursor-pointer"
                 >
-                  <Icon icon="ph:chats-circle-duotone" className="h-5 w-5 shrink-0" />
+                  <Icon icon="solar:chat-round-dots-bold-duotone" className="h-5 w-5 shrink-0" />
                   <span>
                     {hasActiveRoom
                       ? 'กลับเข้าห้องสนทนาที่คุยค้างอยู่'
@@ -239,14 +239,14 @@ export default function HomePage() {
                   onClick={() => setVoidModalOpen(true)}
                   className="btn-rose w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm cursor-pointer"
                 >
-                  <Icon icon="ph:wind-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
+                  <Icon icon="solar:balloon-bold-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
                   <span>ลอง ปล่อยลอยฟ้า (Vent to the Void)</span>
                 </button>
               </div>
 
               {/* Trust Footnote */}
               <div className="flex items-center justify-center gap-2 border-t border-[#C8B6FF]/12 pt-3.5 text-[11px] sm:text-xs text-[#DCD2F5] text-center">
-                <Icon icon="ph:shield-check-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+                <Icon icon="solar:shield-check-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
                 <span>ยืนยันตัวตนผ่าน Google เพื่อป้องกันก่อกวน · ไม่แสดงอีเมล · ปิดห้องแล้วลบถาวร</span>
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function HomePage() {
           <div className="glass-card flex flex-col items-center justify-between gap-4 px-5 py-5 sm:flex-row sm:px-7">
             <div className="flex items-center gap-4 text-center sm:text-left">
               <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
-                <Icon icon="ph:hand-heart-duotone" className="h-6 w-6" />
+                <Icon icon="solar:hand-heart-bold-duotone" className="h-6 w-6" />
               </div>
               <div>
                 <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-[#FAF7FF]">

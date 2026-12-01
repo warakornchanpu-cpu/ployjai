@@ -27,7 +27,7 @@ export default function Footer() {
             >
               <Icon icon="ri:facebook-circle-fill" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
               <span>Facebook Page</span>
-              <Icon icon="ph:arrow-square-out-duotone" className="h-3.5 w-3.5 text-[#D6C2FF] shrink-0" />
+              <Icon icon="solar:square-top-down-bold-duotone" className="h-3.5 w-3.5 text-[#D6C2FF] shrink-0" />
             </a>
 
             <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -37,7 +37,7 @@ export default function Footer() {
                 aria-expanded={shareOpen}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/35 bg-[#F2B5D4]/12 px-3.5 py-1.5 text-xs sm:text-sm text-[#FAF7FF] transition hover:bg-[#F2B5D4]/22 cursor-pointer"
               >
-                <Icon icon="ph:share-network-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
+                <Icon icon="solar:share-circle-bold-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
                 <span>แชร์พื้นที่ดีๆ</span>
               </button>
 

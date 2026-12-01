@@ -80,7 +80,7 @@ export default function PreChatPage() {
               onClick={logout}
               className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/45 bg-[#FF8FA3]/14 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#FF8FA3]/26 cursor-pointer"
             >
-              <Icon icon="ph:sign-out-duotone" className="h-4 w-4 text-[#FF8FA3]" />
+              <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#FF8FA3]" />
               <span>ออกจากระบบ</span>
             </button>
           </div>
@@ -91,7 +91,7 @@ export default function PreChatPage() {
         {isBanned ? (
           <div className="glass-card w-full p-6 sm:p-8 text-center space-y-5">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
-              <Icon icon="ph:warning-octagon-duotone" className="h-8 w-8" />
+              <Icon icon="solar:danger-triangle-bold-duotone" className="h-8 w-8" />
             </div>
             <h1 className="text-xl font-bold text-[#FAF7FF]">ไม่สามารถเข้าคิวจับคู่ได้</h1>
             <p className="text-xs sm:text-sm leading-relaxed text-[#DCD2F5]">
@@ -119,7 +119,7 @@ export default function PreChatPage() {
                     : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
                 }`}
               >
-                <Icon icon="ph:feather-duotone" className="h-4 w-4" />
+                <Icon icon="solar:feather-bold-duotone" className="h-4 w-4" />
                 <span>ผู้ระบาย ({queueCounts.venters})</span>
               </button>
 
@@ -132,7 +132,7 @@ export default function PreChatPage() {
                     : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
                 }`}
               >
-                <Icon icon="ph:ear-duotone" className="h-4 w-4" />
+                <Icon icon="solar:headphones-round-sound-bold-duotone" className="h-4 w-4" />
                 <span>ผู้รับฟัง ({queueCounts.listeners})</span>
               </button>
             </div>
@@ -147,10 +147,10 @@ export default function PreChatPage() {
               )}
               <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-[#D6C2FF]/45 bg-[#291E4E] text-[#D6C2FF]">
                 {isQueuing ? (
-                  <Icon icon="ph:spinner-gap-bold" className="h-7 w-7 sm:h-8 sm:w-8 animate-spin" />
+                  <Icon icon="solar:refresh-bold-duotone" className="h-7 w-7 sm:h-8 sm:w-8 animate-spin" />
                 ) : (
                   <Icon
-                    icon={selectedRole === 'listener' ? 'ph:ear-duotone' : 'ph:feather-duotone'}
+                    icon={selectedRole === 'listener' ? 'solar:headphones-round-sound-bold-duotone' : 'solar:feather-bold-duotone'}
                     className={`h-7 w-7 sm:h-8 sm:w-8 ${
                       selectedRole === 'listener' ? 'text-[#F2B5D4]' : 'text-[#D6C2FF]'
                     }`}
@@ -203,7 +203,7 @@ export default function PreChatPage() {
                   onClick={handleReadyToMatch}
                   className="btn-mint w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold disabled:opacity-45 cursor-pointer"
                 >
-                  <Icon icon="ph:sparkle-duotone" className="h-4 w-4" />
+                  <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4" />
                   <span>พร้อมจับคู่</span>
                 </button>
               ) : (
@@ -212,7 +212,7 @@ export default function PreChatPage() {
                   onClick={handleCancelQueue}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/15 px-5 py-2.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#F2B5D4]/30 cursor-pointer"
                 >
-                  <Icon icon="ph:x-circle-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+                  <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
                   <span>ยกเลิกคิว</span>
                 </button>
               )}
@@ -228,7 +228,7 @@ export default function PreChatPage() {
                 }`}
               >
                 <Icon
-                  icon={soundAlertEnabled ? 'ph:bell-ringing-duotone' : 'ph:bell-slash-duotone'}
+                  icon={soundAlertEnabled ? 'solar:bell-bing-bold-duotone' : 'solar:bell-off-bold-duotone'}
                   className={`h-4 w-4 ${soundAlertEnabled ? 'text-[#D6C2FF]' : 'text-[#DCD2F5]'}`}
                 />
                 <span>เสียงเตือนจับคู่: {soundAlertEnabled ? 'เปิด' : 'ปิด'}</span>

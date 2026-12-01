@@ -12,7 +12,7 @@ export default function AboutUsPage() {
         <div className="glass-card overflow-hidden p-6 sm:p-10 space-y-8">
           <div className="space-y-3 text-center">
             <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#D6C2FF]/30 bg-[#D6C2FF]/10 px-3.5 py-1 text-xs text-[#D6C2FF]">
-              <Icon icon="ph:moon-stars-duotone" className="h-4 w-4" />
+              <Icon icon="solar:moon-stars-bold-duotone" className="h-4 w-4" />
               <span>เรื่องราวของปล่อยใจ</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#FAF7FF]">
@@ -41,7 +41,7 @@ export default function AboutUsPage() {
               ที่ไม่ผูกมัด ไม่มีโปรไฟล์โซเชียล ไม่เก็บประวัติข้อความ และมีบรรยากาศผ่อนคลายเหมือนนั่งฟังเสียงฝนริมหน้าต่างยามพลบค่ำ
             </p>
             <div className="rounded-2xl border border-[#D6C2FF]/25 bg-[#D6C2FF]/8 p-5 text-xs sm:text-sm text-[#FAF7FF] flex items-start gap-3">
-              <Icon icon="ph:sparkle-duotone" className="mt-0.5 h-5 w-5 shrink-0 text-[#D6C2FF]" />
+              <Icon icon="solar:stars-minimalistic-bold-duotone" className="mt-0.5 h-5 w-5 shrink-0 text-[#D6C2FF]" />
               <span>
                 เพราะบางครั้ง สิ่งที่เยียวยาหัวใจได้ดีที่สุดอาจไม่ใช่คำแนะนำที่สมบูรณ์แบบ
                 แต่เป็นแค่ใครสักคนที่พูดว่า “เราฟังอยู่นะ เล่ามาได้เลย”

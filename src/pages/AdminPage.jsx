@@ -123,7 +123,7 @@ export default function AdminPage() {
                   onClick={() => fetchOverview(passcode)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-[#FAF7FF] hover:bg-white/12 cursor-pointer"
                 >
-                  <Icon icon="ph:spinner-gap-bold" className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-[#D6C2FF]' : ''}`} />
+                  <Icon icon="solar:refresh-bold-duotone" className={`h-3.5 w-3.5 ${loading ? 'animate-spin text-[#D6C2FF]' : ''}`} />
                   <span>รีเฟรช</span>
                 </button>
                 <button
@@ -131,7 +131,7 @@ export default function AdminPage() {
                   onClick={handleLogoutAdmin}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/40 bg-[#F2B5D4]/15 px-3.5 py-1.5 text-xs text-[#FAF7FF] hover:bg-[#F2B5D4]/28 cursor-pointer"
                 >
-                  <Icon icon="ph:sign-out-duotone" className="h-3.5 w-3.5 text-[#F2B5D4]" />
+                  <Icon icon="solar:logout-2-bold-duotone" className="h-3.5 w-3.5 text-[#F2B5D4]" />
                   <span>ล็อกเอาต์แอดมิน</span>
                 </button>
               </>
@@ -147,7 +147,7 @@ export default function AdminPage() {
             <form onSubmit={handleLogin} className="glass-card p-6 sm:p-8 space-y-5">
               <div className="text-center space-y-2">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D6C2FF]/18 text-[#D6C2FF]">
-                  <Icon icon="ph:shield-check-duotone" className="h-7 w-7" />
+                  <Icon icon="solar:shield-check-bold-duotone" className="h-7 w-7" />
                 </div>
                 <h1 className="text-xl font-bold text-[#FAF7FF]">เข้าสู่หน้าผู้ดูแลระบบ</h1>
                 <p className="text-xs text-[#DCD2F5]">
@@ -221,7 +221,7 @@ export default function AdminPage() {
             {/* Manual Ban Bar */}
             <section className="glass-card p-5 sm:p-6">
               <h2 className="mb-3 text-sm sm:text-base font-semibold text-[#FAF7FF] flex items-center gap-2">
-                <Icon icon="ph:warning-octagon-duotone" className="h-5 w-5 text-[#F2B5D4]" />
+                <Icon icon="solar:danger-triangle-bold-duotone" className="h-5 w-5 text-[#F2B5D4]" />
                 <span>ระงับสิทธิ์ผู้ใช้ด้วยตนเอง (Manual Ban)</span>
               </h2>
               <form onSubmit={handleManualBan} className="grid grid-cols-1 gap-3 sm:grid-cols-12">

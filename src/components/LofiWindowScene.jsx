@@ -346,7 +346,7 @@ export default function LofiWindowScene() {
             }`}
           >
             <Icon
-              icon="ph:lightbulb-filament-duotone"
+              icon="solar:lightbulb-bold-duotone"
               className={`h-4 w-4 shrink-0 ${lampOn ? 'text-[#FFE8A3]' : 'text-[#D6C2FF]'}`}
             />
             <span>{lampOn ? 'เปิดไฟอุ่นๆ' : 'ปิดไฟดูดาว'}</span>
@@ -357,7 +357,7 @@ export default function LofiWindowScene() {
             onClick={handleMoonQuote}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#C8B6FF]/30 bg-[#C8B6FF]/12 px-3 py-1 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#C8B6FF]/22 cursor-pointer"
           >
-            <Icon icon="ph:moon-stars-duotone" className="h-4 w-4 text-[#FFF3D1] shrink-0" />
+            <Icon icon="solar:moon-stars-bold-duotone" className="h-4 w-4 text-[#FFF3D1] shrink-0" />
             <span>ขอกำลังใจจากพระจันทร์</span>
           </button>
         </div>

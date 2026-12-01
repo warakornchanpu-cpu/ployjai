@@ -40,7 +40,7 @@ export default function FaqPage() {
       <main className="safe-x mx-auto w-full max-w-3xl flex-1 py-8 sm:py-12">
         <div className="mb-8 text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D6C2FF]/18 text-[#D6C2FF]">
-            <Icon icon="ph:question-duotone" className="h-7 w-7" />
+            <Icon icon="solar:question-circle-bold-duotone" className="h-7 w-7" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#FAF7FF]">คำถามที่พบบ่อย (FAQ)</h1>
           <p className="text-sm text-[#DCD2F5]">
@@ -61,7 +61,7 @@ export default function FaqPage() {
                 >
                   <span className="text-sm sm:text-base font-medium text-[#FAF7FF]">{item.q}</span>
                   <Icon
-                    icon="ph:caret-down-bold"
+                    icon="solar:alt-arrow-down-bold-duotone"
                     className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#D6C2FF] transition-transform duration-200 ${
                       isOpen ? 'rotate-180' : ''
                     }`}

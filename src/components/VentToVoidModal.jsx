@@ -62,7 +62,7 @@ export default function VentToVoidModal({ isOpen, onClose }) {
 
           {floatingItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center text-xs sm:text-sm text-[#DCD2F5] px-2">
-              <Icon icon="ph:sparkle-duotone" className="mb-1.5 h-6 w-6 sm:h-7 sm:w-7 text-[#D6C2FF]/85" />
+              <Icon icon="solar:stars-minimalistic-bold-duotone" className="mb-1.5 h-6 w-6 sm:h-7 sm:w-7 text-[#D6C2FF]/85" />
               <p>พิมพ์เรื่องหนักใจข้างล่าง แล้วกดปล่อยให้ลอยหายไปกับหมู่ดาว...</p>
               <p className="mt-1 text-[11px] text-[#DCD2F5]/75">
                 ข้อความจะไม่ถูกบันทึกไว้ที่ไหนเลย ลอยหายไปแล้วหายไปลับตา
@@ -86,7 +86,7 @@ export default function VentToVoidModal({ isOpen, onClose }) {
         <div className="mb-3 flex items-start justify-between gap-2.5">
           <div>
             <h2 id="void-modal-title" className="text-base sm:text-xl font-semibold text-[#FAF7FF] flex items-center gap-2">
-              <Icon icon="ph:wind-duotone" className="h-5 w-5 sm:h-6 sm:w-6 text-[#D6C2FF] shrink-0" />
+              <Icon icon="solar:balloon-bold-duotone" className="h-5 w-5 sm:h-6 sm:w-6 text-[#D6C2FF] shrink-0" />
               <span>ปล่อยลอยฟ้า (Vent to the Void)</span>
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-[#DCD2F5]">
@@ -102,7 +102,7 @@ export default function VentToVoidModal({ isOpen, onClose }) {
             aria-label="ปิดหน้าต่างปล่อยลอยฟ้า"
             className="shrink-0 rounded-full border border-white/15 bg-white/5 p-2 text-[#DCD2F5] transition hover:bg-white/15 hover:text-[#FAF7FF] cursor-pointer"
           >
-            <Icon icon="ph:x-bold" className="h-4 w-4" />
+            <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4" />
           </button>
         </div>
 
@@ -123,7 +123,7 @@ export default function VentToVoidModal({ isOpen, onClose }) {
               className="btn-mint inline-flex items-center gap-1.5 px-5 py-2.5 text-sm disabled:opacity-45 cursor-pointer"
             >
               <span>ปล่อยให้ลอยหายไป</span>
-              <Icon icon="ph:sparkle-duotone" className="h-4 w-4" />
+              <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4" />
             </button>
           </div>
         </form>

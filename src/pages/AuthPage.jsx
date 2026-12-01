@@ -53,7 +53,7 @@ export default function AuthPage() {
           {/* Mental Health Disclaimer Card */}
           <div className="rounded-2xl border border-[#F2B5D4]/35 bg-[#2E2256]/65 p-5 space-y-3.5 text-sm leading-relaxed text-[#FAF7FF]">
             <div className="flex items-center gap-2 font-semibold text-[#F2B5D4]">
-              <Icon icon="ph:warning-octagon-duotone" className="h-5 w-5 shrink-0" />
+              <Icon icon="solar:danger-triangle-bold-duotone" className="h-5 w-5 shrink-0" />
               <span>คำชี้แจงสำคัญด้านสุขภาพจิต (Disclaimer)</span>
             </div>
 
@@ -72,7 +72,7 @@ export default function AuthPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-[#D6C2FF]/30 bg-[#D6C2FF]/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <Icon icon="ph:phone-call-duotone" className="h-5 w-5 text-[#D6C2FF] shrink-0" />
+                <Icon icon="solar:phone-calling-rounded-bold-duotone" className="h-5 w-5 text-[#D6C2FF] shrink-0" />
                 <div>
                   <div className="text-xs text-[#DCD2F5]">สายด่วนสุขภาพจิต กรมสุขภาพจิต (24 ชม.)</div>
                   <div className="text-base font-bold tracking-wide text-[#D6C2FF]">โทร 1323</div>
@@ -100,7 +100,7 @@ export default function AuthPage() {
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#DCD2F5]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-3 py-1 text-[#FAF7FF]">
               <Icon
-                icon={chat.selectedRole === 'listener' ? 'ph:ear-duotone' : 'ph:feather-duotone'}
+                icon={chat.selectedRole === 'listener' ? 'solar:headphones-round-sound-bold-duotone' : 'solar:feather-bold-duotone'}
                 className="h-3.5 w-3.5 text-[#D6C2FF]"
               />
               <span>บทบาทที่เลือก: {chat.selectedRole === 'listener' ? 'ผู้รับฟัง' : 'ผู้ระบาย'}</span>

@@ -25,7 +25,7 @@ export default function SupportUsPage() {
       <main className="safe-x mx-auto w-full max-w-3xl flex-1 py-8 sm:py-12">
         <div className="mb-8 text-center space-y-2.5">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
-            <Icon icon="ph:hand-heart-duotone" className="h-7 w-7" />
+            <Icon icon="solar:hand-heart-bold-duotone" className="h-7 w-7" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#FAF7FF]">สนับสนุน PloiJai (ปล่อยใจ)</h1>
           <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#DCD2F5]">
@@ -61,7 +61,7 @@ export default function SupportUsPage() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/40 bg-[#D6C2FF]/15 px-3.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/28 cursor-pointer"
                   >
                     <Icon
-                      icon={copyStatus === 'copied' ? 'ph:check-circle-duotone' : 'ph:copy-duotone'}
+                      icon={copyStatus === 'copied' ? 'solar:check-circle-bold-duotone' : 'solar:copy-bold-duotone'}
                       className="h-4 w-4 text-[#D6C2FF]"
                     />
                     <span>
@@ -86,7 +86,7 @@ export default function SupportUsPage() {
             {/* PromptPay QR Placeholder */}
             <div className="flex flex-col items-center justify-center rounded-2xl border border-white/12 bg-[#2E2256]/70 p-5 text-center md:col-span-5">
               <div className="mb-3 flex h-36 w-36 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6C2FF]/45 bg-[#47367A]/60 p-3 text-[#D6C2FF]">
-                <Icon icon="ph:qr-code-duotone" className="h-16 w-16" />
+                <Icon icon="solar:qr-code-bold-duotone" className="h-16 w-16" />
                 <span className="mt-2 text-[11px] text-[#DCD2F5]">PromptPay QR Placeholder</span>
               </div>
               <span className="text-xs text-[#DCD2F5]">สแกนผ่านแอปธนาคารได้ทุกธนาคาร</span>

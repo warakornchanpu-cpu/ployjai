@@ -54,7 +54,7 @@ const DOCUMENTS = {
 
 export default function LegalPage({ docType = 'tos' }) {
   const doc = DOCUMENTS[docType] || DOCUMENTS.tos;
-  const iconId = docType === 'privacy' ? 'ph:shield-check-duotone' : 'ph:file-text-duotone';
+  const iconId = docType === 'privacy' ? 'solar:shield-check-bold-duotone' : 'solar:document-text-bold-duotone';
 
   return (
     <div className="flex min-h-[100dvh] flex-col">

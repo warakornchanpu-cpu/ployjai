@@ -5,9 +5,9 @@ import { useApp } from '../context/AppContext';
 import AmbientSoundControls from '../components/AmbientSoundControls';
 
 const EMPATHY_ICON_IDS = {
-  hug: 'ph:heart-duotone',
-  pat: 'ph:hand-heart-duotone',
-  cocoa: 'ph:coffee-duotone',
+  hug: 'solar:heart-bold-duotone',
+  pat: 'solar:hand-heart-bold-duotone',
+  cocoa: 'solar:cup-hot-bold-duotone',
 };
 
 export default function ChatRoomPage({ routeRole = 'venter' }) {
@@ -212,7 +212,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
                         ? 'กำลังเชื่อมต่อใหม่...'
                         : 'เชื่อมต่อแล้ว'}
                   </span>
-                  <Icon icon="ph:broadcast-duotone" className="h-3.5 w-3.5 text-[#DCD2F5]/70 shrink-0" />
+                  <Icon icon="solar:signal-bold-duotone" className="h-3.5 w-3.5 text-[#DCD2F5]/70 shrink-0" />
                 </span>
 
                 {session.myPersona && (
@@ -241,7 +241,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
               }`}
             >
               <Icon
-                icon={soundAlertEnabled ? 'ph:bell-ringing-duotone' : 'ph:bell-slash-duotone'}
+                icon={soundAlertEnabled ? 'solar:bell-bing-bold-duotone' : 'solar:bell-off-bold-duotone'}
                 className={`h-4 w-4 ${soundAlertEnabled ? 'text-[#D6C2FF]' : ''}`}
               />
               <span className="hidden lg:inline">
@@ -257,7 +257,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
                 title="รายงานพฤติกรรมไม่เหมาะสม"
                 className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 sm:px-3 py-1.5 text-xs text-[#DCD2F5] transition hover:border-[#FF8FA3]/55 hover:text-[#FAF7FF] cursor-pointer"
               >
-                <Icon icon="ph:flag-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
+                <Icon icon="solar:flag-2-bold-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
                 <span className="hidden sm:inline">รายงาน</span>
               </button>
             )}
@@ -268,7 +268,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
               aria-label={isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/55 bg-[#FF8FA3]/18 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#FF8FA3]/32 cursor-pointer"
             >
-              <Icon icon="ph:x-circle-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
+              <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
               <span className="hidden xs:inline sm:inline">
                 {isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
               </span>
@@ -361,7 +361,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
               <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
                 <span className="shrink-0 text-[11px] text-[#DCD2F5]">ส่งความอบอุ่น:</span>
                 {empathyActions.map((act) => {
-                  const iconId = EMPATHY_ICON_IDS[act.id] || 'ph:heart-duotone';
+                  const iconId = EMPATHY_ICON_IDS[act.id] || 'solar:heart-bold-duotone';
                   return (
                     <button
                       key={act.id}
@@ -400,7 +400,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
                   className="btn-mint shrink-0 inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2.5 sm:py-3 text-sm disabled:opacity-45 cursor-pointer"
                 >
                   <span>ส่ง</span>
-                  <Icon icon="ph:paper-plane-tilt-duotone" className="h-4 w-4 shrink-0" />
+                  <Icon icon="solar:plain-2-bold-duotone" className="h-4 w-4 shrink-0" />
                 </button>
               </form>
             </>
@@ -426,7 +426,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
-                  <Icon icon="ph:flag-duotone" className="h-5 w-5" />
+                  <Icon icon="solar:flag-2-bold-duotone" className="h-5 w-5" />
                 </span>
                 <div>
                   <h2 id="report-modal-title" className="text-base sm:text-lg font-semibold text-[#FAF7FF]">
@@ -443,7 +443,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
                 aria-label="ปิดหน้าต่างรายงาน"
                 className="rounded-full p-1.5 text-[#DCD2F5] hover:text-[#FAF7FF] cursor-pointer"
               >
-                <Icon icon="ph:x-bold" className="h-4 w-4" />
+                <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4" />
               </button>
             </div>
 
@@ -512,7 +512,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
           <div className="glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF8FA3]/20 text-[#FF8FA3]">
-                <Icon icon="ph:warning-octagon-duotone" className="h-6 w-6" />
+                <Icon icon="solar:danger-triangle-bold-duotone" className="h-6 w-6" />
               </div>
               <div>
                 <h2 id="exit-modal-title" className="text-base sm:text-lg font-semibold text-[#FAF7FF]">

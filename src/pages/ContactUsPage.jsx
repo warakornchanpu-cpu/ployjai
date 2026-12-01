@@ -25,7 +25,7 @@ export default function ContactUsPage() {
       <main className="safe-x mx-auto flex w-full max-w-2xl flex-1 items-center py-8 sm:py-12">
         <div className="glass-card w-full p-7 sm:p-10 text-center space-y-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D6C2FF]/18 text-[#D6C2FF]">
-            <Icon icon="ph:envelope-simple-duotone" className="h-8 w-8" />
+            <Icon icon="solar:letter-bold-duotone" className="h-8 w-8" />
           </div>
 
           <div className="space-y-2">
@@ -46,7 +46,7 @@ export default function ContactUsPage() {
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="btn-mint inline-flex items-center gap-2 px-5 py-2 text-xs sm:text-sm"
               >
-                <Icon icon="ph:envelope-simple-duotone" className="h-4 w-4" />
+                <Icon icon="solar:letter-bold-duotone" className="h-4 w-4" />
                 <span>ส่งอีเมลหาเรา</span>
               </a>
               <button
@@ -55,7 +55,7 @@ export default function ContactUsPage() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs sm:text-sm text-[#FAF7FF] transition hover:bg-white/12 cursor-pointer"
               >
                 <Icon
-                  icon={copyStatus === 'copied' ? 'ph:check-circle-duotone' : 'ph:copy-duotone'}
+                  icon={copyStatus === 'copied' ? 'solar:check-circle-bold-duotone' : 'solar:copy-bold-duotone'}
                   className="h-4 w-4 text-[#D6C2FF]"
                 />
                 <span>
@@ -78,7 +78,7 @@ export default function ContactUsPage() {
             >
               <Icon icon="ri:facebook-circle-fill" className="h-4 w-4 text-[#F2B5D4]" />
               <span>ติดตามเพจ Facebook ของ PloiJai</span>
-              <Icon icon="ph:arrow-square-out-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+              <Icon icon="solar:square-top-down-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
             </a>
           </div>
         </div>
