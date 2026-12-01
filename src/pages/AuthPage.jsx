@@ -6,8 +6,11 @@ import Footer from '../components/Footer';
 import { useApp } from '../context/AppContext';
 
 export default function AuthPage() {
-  const { isAuthenticated, authLoading, authError, isFirebaseConfigured, loginWithGoogle, chat } =
+  const { isAuthenticated, authLoading, authError, setAuthError, authenticateWithEmail, chat } =
     useApp();
+  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,13 +21,15 @@ export default function AuthPage() {
 
   const destination = location.state?.from || '/prechat';
 
-  const handleGoogleSignIn = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password) return;
     setSubmitting(true);
     try {
-      await loginWithGoogle();
+      await authenticateWithEmail({ mode, email: email.trim(), password });
       navigate(destination, { replace: true, viewTransition: true });
     } catch {
-      // Error state is already stored in authError
+      // Error message is already in authError
     } finally {
       setSubmitting(false);
     }
@@ -65,11 +70,6 @@ export default function AuthPage() {
               </span>
             </p>
 
-            <p className="text-xs sm:text-sm text-[#DCD2F5]">
-              หากคุณกำลังเผชิญภาวะวิกฤตทางอารมณ์ รู้สึกไม่ปลอดภัยต่อตนเอง หรือต้องการความช่วยเหลือเร่งด่วน
-              เราขอแนะนำให้ติดต่อผู้เชี่ยวชาญที่พร้อมดูแลคุณตลอด 24 ชั่วโมง:
-            </p>
-
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-[#D6C2FF]/30 bg-[#D6C2FF]/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <Icon icon="solar:phone-calling-rounded-bold-duotone" className="h-5 w-5 text-[#D6C2FF] shrink-0" />
@@ -87,15 +87,6 @@ export default function AuthPage() {
             </div>
           </div>
 
-          {authError && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-[#FF8FA3]/55 bg-[#FF8FA3]/16 px-4 py-3 text-xs sm:text-sm text-[#FAF7FF]"
-            >
-              {authError}
-            </div>
-          )}
-
           {/* Selected Role / Mood Continuity Pill */}
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#DCD2F5]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-3 py-1 text-[#FAF7FF]">
@@ -112,28 +103,104 @@ export default function AuthPage() {
             )}
           </div>
 
-          {/* Privacy Assurance + Google Login Button */}
-          <div className="space-y-3 pt-1">
+          {/* Login / Register Mode Tabs */}
+          <div className="mx-auto flex w-full max-w-sm rounded-full border border-[#C8B6FF]/20 bg-[#32245E]/75 p-1">
             <button
               type="button"
-              disabled={submitting || authLoading}
-              onClick={handleGoogleSignIn}
-              className="btn-mint w-full flex items-center justify-center gap-3 px-6 py-3.5 text-sm sm:text-base disabled:opacity-55 cursor-pointer"
+              onClick={() => {
+                setMode('login');
+                setAuthError(null);
+              }}
+              className={`flex-1 rounded-full py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-[#D6C2FF] text-[#291E4E] shadow-[0_4px_14px_rgba(214,194,255,0.35)]'
+                  : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
+              }`}
             >
-              <Icon icon="logos:google-icon" className="h-5 w-5 shrink-0" />
-              <span>{submitting ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบด้วย Google'}</span>
+              เข้าสู่ระบบ
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setAuthError(null);
+              }}
+              className={`flex-1 rounded-full py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
+                mode === 'register'
+                  ? 'bg-[#F2B5D4] text-[#291E4E] shadow-[0_4px_14px_rgba(242,181,212,0.35)]'
+                  : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
+              }`}
+            >
+              สมัครสมาชิกใหม่
+            </button>
+          </div>
+
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-[#FF8FA3]/55 bg-[#FF8FA3]/16 px-4 py-3 text-xs sm:text-sm text-[#FAF7FF]"
+            >
+              {authError}
+            </div>
+          )}
+
+          {/* PHP + MySQL Email / Password Form */}
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="space-y-1.5">
+              <label htmlFor="auth-email" className="text-xs text-[#DCD2F5]">
+                อีเมล (ใช้ยืนยันตัวตนเท่านั้น ไม่แสดงให้คู่สนทนาเห็น)
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-2xl border border-white/15 bg-[#2E2256]/80 px-4 py-3 text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/55 outline-none focus:border-[#D6C2FF]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="auth-password" className="text-xs text-[#DCD2F5]">
+                รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={6}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-2xl border border-white/15 bg-[#2E2256]/80 px-4 py-3 text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/55 outline-none focus:border-[#D6C2FF]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting || authLoading || !email.trim() || password.length < 6}
+              className="btn-mint w-full flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base disabled:opacity-55 cursor-pointer"
+            >
+              <Icon
+                icon={mode === 'register' ? 'solar:stars-minimalistic-bold-duotone' : 'solar:login-2-bold-duotone'}
+                className="h-5 w-5 shrink-0"
+              />
+              <span>
+                {submitting
+                  ? 'กำลังดำเนินการ...'
+                  : mode === 'register'
+                    ? 'สมัครสมาชิกและเข้าสู่พื้นที่ปลอดภัย'
+                    : 'เข้าสู่ระบบ'}
+              </span>
             </button>
 
             <p className="text-center text-xs text-[#DCD2F5]">
-              ระบบใช้บัญชี Google เพื่อยืนยันตัวตนป้องกันผู้ไม่หวังดีเท่านั้น
-              ชื่อและอีเมลของคุณจะไม่ถูกแสดงให้คู่สนทนาเห็นเด็ดขาด
-              {!isFirebaseConfigured && (
-                <span className="block mt-1 text-[11px] text-[#D6C2FF]/80">
-                  (โหมดทดสอบในเครื่อง · ตั้งค่า VITE_FIREBASE_* ใน .env เพื่อเปิด Google OAuth จริง)
-                </span>
-              )}
+              รหัสผ่านถูกเข้ารหัสอย่างปลอดภัยในฐานข้อมูล MySQL · อีเมลของคุณจะไม่ถูกเปิดเผยในห้องสนทนาเด็ดขาด
             </p>
-          </div>
+          </form>
         </div>
       </main>
 

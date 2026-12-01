@@ -250,7 +250,7 @@ export default function HomePage() {
               {/* Trust Footnote */}
               <div className="flex items-center justify-center gap-2 border-t border-[#C8B6FF]/12 pt-3.5 text-[11px] sm:text-xs text-[#DCD2F5] text-center">
                 <Icon icon="solar:shield-check-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
-                <span>ยืนยันตัวตนผ่าน Google เพื่อป้องกันก่อกวน · ไม่แสดงอีเมล · ปิดห้องแล้วลบถาวร</span>
+                <span>ไม่เปิดเผยอีเมล · ปิดห้องแล้วข้อความหายถาวร</span>
               </div>
             </div>
           </div>

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "php:server": "C:\\xampp\\php\\php.exe -S 127.0.0.1:8000 -t php-api php-api/index.php",
     "server": "node server/index.js",
     "start": "node server/index.js",
     "build": "vite build",

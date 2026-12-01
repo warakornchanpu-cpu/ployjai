@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { io } from 'socket.io-client';
 import { EMPATHY_ACTIONS } from '../services/chatEngine';
 import { soundEngine } from '../services/soundEngine';
 
 const TAB_CLIENT_ID_KEY = 'ploijai_tab_client_id';
 const ACTIVE_ROOM_KEY = 'ploijai_active_room_id';
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
 
 export const REPORT_REASON_OPTIONS = [
   { id: 'harassment', label: 'คุกคามทางเพศ / ล่วงละเมิด' },
@@ -56,14 +56,22 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   const [session, setSession] = useState(null);
   const [isPartnerTyping, setIsPartnerTyping] = useState(false);
   const [activeEmpathyGlow, setActiveEmpathyGlow] = useState(null);
-  const [moderationNotice, setModerationNotice] = useState(null); // { type: 'info' | 'banned' | 'warn', text }
+  const [moderationNotice, setModerationNotice] = useState(null);
 
-  const socketRef = useRef(null);
+  const clientIdRef = useRef(getOrCreateTabClientId());
+  const idTokenRef = useRef(idToken);
   const glowTimerRef = useRef(null);
   const typingStopTimerRef = useRef(null);
-  const pendingQueueRef = useRef(null);
   const soundEnabledRef = useRef(soundAlertEnabled);
   const onMatchedRef = useRef(onMatched);
+  const lastMsgIdRef = useRef(0);
+  const activeRoomIdRef = useRef(getSavedRoomId());
+  const queueStateRef = useRef(queueState);
+  const sessionRef = useRef(session);
+
+  useEffect(() => {
+    idTokenRef.current = idToken;
+  }, [idToken]);
 
   useEffect(() => {
     soundEnabledRef.current = soundAlertEnabled;
@@ -72,6 +80,33 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   useEffect(() => {
     onMatchedRef.current = onMatched;
   }, [onMatched]);
+
+  useEffect(() => {
+    queueStateRef.current = queueState;
+  }, [queueState]);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  const apiFetch = useCallback(async (endpoint, { method = 'GET', body } = {}) => {
+    const headers = {
+      'X-Client-Id': clientIdRef.current,
+    };
+    if (idTokenRef.current) {
+      headers.Authorization = `Bearer ${idTokenRef.current}`;
+    }
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => ({ ok: false, error: 'INVALID_RESPONSE' }));
+    return { status: res.status, ok: res.ok && json.ok !== false, data: json };
+  }, []);
 
   const triggerGlow = useCallback((glow) => {
     if (!glow) return;
@@ -82,385 +117,352 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     }, 1850);
   }, []);
 
+  // Poll PHP + MySQL backend for queue counts, match discovery, typing, and new messages
   useEffect(() => {
-    const clientId = getOrCreateTabClientId();
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || undefined;
-    const socket = io(socketUrl, {
-      auth: { clientId, idToken },
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionDelay: 600,
-      reconnectionAttempts: Infinity,
-    });
-    socketRef.current = socket;
+    let cancelled = false;
+    let timerId = null;
 
-    const emitQueuedIntent = () => {
-      const intent = pendingQueueRef.current;
-      if (!intent) return;
-      socket.emit('queue:join', intent, (ack) => {
-        if (ack && !ack.ok && ack.error === 'BANNED') {
-          pendingQueueRef.current = null;
-          setQueueState('idle');
-          setModerationNotice({
-            type: 'banned',
-            text: 'ไม่สามารถเข้าคิวได้ เนื่องจากบัญชีหรือเซสชันนี้ถูกระงับจากการถูกรายงานซ้ำ',
-          });
+    const runPoll = async () => {
+      try {
+        const roomId = activeRoomIdRef.current || '';
+        const needsFullPoll = Boolean(roomId || queueStateRef.current === 'queuing' || !rejoinChecked);
+        const url = needsFullPoll
+          ? `/api/poll?roomId=${encodeURIComponent(roomId)}&afterId=${lastMsgIdRef.current}`
+          : '/api/queue/counts';
+
+        const res = await apiFetch(url);
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setSocketConnected(false);
+          setSocketError(res.data?.hint || res.data?.error || 'SERVER_UNAVAILABLE');
+        } else {
+          setSocketConnected(true);
+          setSocketError(null);
+          const data = res.data;
+
+          if (data.counts && typeof data.counts.venters === 'number') {
+            setQueueCounts(data.counts);
+          }
+
+          if (data.banned) {
+            setQueueState('idle');
+            setSavedRoomId(null);
+            activeRoomIdRef.current = null;
+            setModerationNotice({
+              type: 'banned',
+              text: 'บัญชีหรือเซสชันของคุณถูกระงับการใช้งานชั่วคราวเนื่องจากถูกรายงานซ้ำ',
+            });
+          } else if (needsFullPoll) {
+            const view = data.session;
+            if (!view) {
+              if (activeRoomIdRef.current) {
+                setSavedRoomId(null);
+                activeRoomIdRef.current = null;
+              }
+              setRejoinChecked(true);
+            } else if (view.status === 'closed') {
+              setSavedRoomId(null);
+              activeRoomIdRef.current = null;
+              setIsPartnerTyping(false);
+              setQueueState('idle');
+              setRejoinChecked(true);
+              setSession((prev) => {
+                if (!prev || prev.partnerLeft || prev.closedPermanently) return prev;
+                const closeText =
+                  view.closedReason === 'timeout'
+                    ? 'คู่สนทนาขาดการเชื่อมต่อเกินเวลาที่กำหนด ห้องสนทนานี้ถูกปิดถาวรแล้ว'
+                    : view.closedReason === 'admin_ban'
+                      ? 'ห้องสนทนาถูกยุติเนื่องจากคู่สนทนาถูกระงับสิทธิ์การใช้งาน'
+                      : 'คู่สนทนาได้ปิดห้องสนทนาแล้ว ข้อความในห้องนี้ถูกลบและไม่สามารถส่งต่อได้อีก';
+                return {
+                  ...prev,
+                  connectionStatus: 'closed',
+                  partnerLeft: true,
+                  messages: [
+                    ...prev.messages,
+                    { id: `sys-closed-${Date.now()}`, sender: 'system', text: closeText, timestamp: '' },
+                  ],
+                };
+              });
+            } else {
+              // Active room found (either newly matched or ongoing)
+              const incoming = Array.isArray(data.messages) ? data.messages : [];
+              for (const m of incoming) {
+                if (m.numericId && m.numericId > lastMsgIdRef.current) {
+                  lastMsgIdRef.current = m.numericId;
+                }
+              }
+
+              const wasNewRoom = !sessionRef.current || sessionRef.current.roomId !== view.roomId;
+              if (wasNewRoom) {
+                setModerationNotice(null);
+                setSavedRoomId(view.roomId);
+                activeRoomIdRef.current = view.roomId;
+                const nextSession = {
+                  roomId: view.roomId,
+                  myRole: view.myRole,
+                  myPersona: view.myPersona,
+                  partnerRole: view.partnerRole,
+                  partnerPersona: view.partnerPersona,
+                  connectionStatus: view.partnerConnected ? 'connected' : 'reconnecting',
+                  partnerLeft: false,
+                  closedPermanently: false,
+                  messages: incoming,
+                };
+                setSession(nextSession);
+                setQueueState('matched');
+                setRejoinChecked(true);
+                if (soundEnabledRef.current) soundEngine.playNotification('match');
+                if (onMatchedRef.current) onMatchedRef.current(view.myRole, nextSession);
+              } else {
+                setIsPartnerTyping(Boolean(view.partnerTyping));
+                if (incoming.length > 0) {
+                  let hasPartnerMsg = false;
+                  let latestGlow = null;
+                  for (const m of incoming) {
+                    if (m.sender === 'partner') hasPartnerMsg = true;
+                    if (m.sender === 'empathy' && m.glow) latestGlow = m.glow;
+                  }
+                  if (latestGlow) {
+                    triggerGlow(latestGlow);
+                    if (soundEnabledRef.current) soundEngine.playNotification('empathy');
+                  } else if (hasPartnerMsg && soundEnabledRef.current) {
+                    soundEngine.playNotification('message');
+                  }
+                }
+                setSession((prev) => {
+                  if (!prev || prev.closedPermanently) return prev;
+                  const seenIds = new Set(prev.messages.map((x) => x.id));
+                  const fresh = incoming.filter((m) => !seenIds.has(m.id));
+                  const nextConn = view.partnerConnected ? 'connected' : 'reconnecting';
+                  if (fresh.length === 0 && prev.connectionStatus === nextConn) return prev;
+                  return {
+                    ...prev,
+                    connectionStatus: nextConn,
+                    messages: fresh.length ? [...prev.messages, ...fresh] : prev.messages,
+                  };
+                });
+                setRejoinChecked(true);
+              }
+            }
+          }
         }
-      });
+      } catch {
+        if (!cancelled) {
+          setSocketConnected(false);
+          setSocketError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ PHP/MySQL ได้');
+        }
+      }
+
+      if (!cancelled) {
+        const fast = Boolean(activeRoomIdRef.current || queueStateRef.current === 'queuing');
+        timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+      }
     };
 
-    socket.on('connect', () => {
-      setSocketConnected(true);
-      setSocketError(null);
-      const savedRoomId = getSavedRoomId();
-      if (savedRoomId) {
-        socket.emit('room:rejoin', { roomId: savedRoomId }, (res) => {
-          if (res?.ok && res.session) {
-            pendingQueueRef.current = null;
-            const view = res.session;
-            setSession((prev) => ({
-              roomId: view.roomId,
-              myRole: view.myRole,
-              myPersona: view.myPersona,
-              partnerRole: view.partnerRole,
-              partnerPersona: view.partnerPersona,
-              connectionStatus: view.partnerConnected ? 'connected' : 'reconnecting',
-              partnerLeft: false,
-              closedPermanently: false,
-              messages: prev?.messages?.length ? prev.messages : [view.systemGreeting],
-            }));
-            setQueueState('matched');
-          } else {
-            setSavedRoomId(null);
-            emitQueuedIntent();
-          }
-          setRejoinChecked(true);
-        });
-      } else {
-        setRejoinChecked(true);
-        emitQueuedIntent();
-      }
-    });
-
-    socket.on('connect_error', (err) => {
-      setSocketConnected(false);
-      setSocketError(err?.message || 'CONNECT_ERROR');
-    });
-
-    socket.on('disconnect', () => {
-      setSocketConnected(false);
-      setSession((prev) =>
-        prev && !prev.closedPermanently && !prev.partnerLeft
-          ? { ...prev, connectionStatus: 'reconnecting' }
-          : prev
-      );
-    });
-
-    socket.on('queue:counts', (counts) => {
-      if (counts && typeof counts.venters === 'number') {
-        setQueueCounts(counts);
-      }
-    });
-
-    socket.on('moderation:banned', ({ message } = {}) => {
-      pendingQueueRef.current = null;
-      setQueueState('idle');
-      setSavedRoomId(null);
-      setModerationNotice({
-        type: 'banned',
-        text: message || 'บัญชีของคุณถูกระงับการใช้งานชั่วคราวเนื่องจากถูกรายงานซ้ำ',
-      });
-    });
-
-    socket.on('match:found', (view) => {
-      pendingQueueRef.current = null;
-      setModerationNotice(null);
-      setSavedRoomId(view.roomId);
-      setIsPartnerTyping(false);
-      const nextSession = {
-        roomId: view.roomId,
-        myRole: view.myRole,
-        myPersona: view.myPersona,
-        partnerRole: view.partnerRole,
-        partnerPersona: view.partnerPersona,
-        connectionStatus: view.partnerConnected ? 'connected' : 'reconnecting',
-        partnerLeft: false,
-        closedPermanently: false,
-        messages: [view.systemGreeting],
-      };
-      setSession(nextSession);
-      setQueueState('matched');
-      if (soundEnabledRef.current) {
-        soundEngine.playNotification('match');
-      }
-      if (onMatchedRef.current) {
-        onMatchedRef.current(view.myRole, nextSession);
-      }
-    });
-
-    socket.on('partner:typing', ({ isTyping } = {}) => {
-      setIsPartnerTyping(Boolean(isTyping));
-    });
-
-    socket.on('chat:message', (msg) => {
-      if (!msg) return;
-      setSession((prev) => {
-        if (!prev || prev.closedPermanently) return prev;
-        return {
-          ...prev,
-          messages: [...prev.messages, msg],
-        };
-      });
-      if (soundEnabledRef.current) {
-        soundEngine.playNotification('message');
-      }
-    });
-
-    socket.on('chat:empathy', ({ event, glow } = {}) => {
-      if (glow) triggerGlow(glow);
-      if (event) {
-        setSession((prev) => {
-          if (!prev || prev.closedPermanently) return prev;
-          return {
-            ...prev,
-            messages: [...prev.messages, event],
-          };
-        });
-      }
-      if (soundEnabledRef.current) {
-        soundEngine.playNotification('empathy');
-      }
-    });
-
-    socket.on('partner:connection', ({ connected, message } = {}) => {
-      setSession((prev) => {
-        if (!prev || prev.closedPermanently || prev.partnerLeft) return prev;
-        return {
-          ...prev,
-          connectionStatus: connected ? 'connected' : 'reconnecting',
-          messages: message ? [...prev.messages, message] : prev.messages,
-        };
-      });
-      if (connected && message && soundEnabledRef.current) {
-        soundEngine.playNotification('match');
-      }
-    });
-
-    socket.on('room:closed', ({ message } = {}) => {
-      setSavedRoomId(null);
-      setIsPartnerTyping(false);
-      setQueueState('idle');
-      setSession((prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          connectionStatus: 'closed',
-          partnerLeft: true,
-          messages: message ? [...prev.messages, message] : prev.messages,
-        };
-      });
-    });
-
+    runPoll();
     return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
       if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
-      socket.disconnect();
-      socketRef.current = null;
     };
-  }, [idToken, triggerGlow]);
+  }, [apiFetch, rejoinChecked, triggerGlow]);
 
   const startQueue = useCallback(
-    (role = selectedRole, mood = selectedMood) => {
+    async (role = selectedRole, mood = selectedMood) => {
       const cleanRole = role === 'listener' ? 'listener' : 'venter';
-      const intent = { role: cleanRole, mood };
       setSelectedRole(cleanRole);
       if (mood !== undefined) setSelectedMood(mood);
       setModerationNotice(null);
-      pendingQueueRef.current = intent;
+      lastMsgIdRef.current = 0;
       setQueueState('queuing');
-      if (socketRef.current?.connected) {
-        socketRef.current.emit('queue:join', intent, (ack) => {
-          if (ack && !ack.ok && ack.error === 'BANNED') {
-            pendingQueueRef.current = null;
-            setQueueState('idle');
+
+      try {
+        const res = await apiFetch('/api/queue/join', {
+          method: 'POST',
+          body: { role: cleanRole, mood },
+        });
+        if (!res.ok) {
+          setQueueState('idle');
+          if (res.data?.error === 'BANNED') {
             setModerationNotice({
               type: 'banned',
               text: 'ไม่สามารถเข้าคิวได้ เนื่องจากบัญชีหรือเซสชันนี้ถูกระงับจากการถูกรายงานซ้ำ',
             });
           }
-        });
+          return;
+        }
+        if (res.data?.counts) setQueueCounts(res.data.counts);
+        if (res.data?.matched && res.data.roomId) {
+          activeRoomIdRef.current = res.data.roomId;
+          setSavedRoomId(res.data.roomId);
+        }
+      } catch {
+        setQueueState('idle');
+        setSocketConnected(false);
       }
     },
-    [selectedMood, selectedRole]
+    [apiFetch, selectedMood, selectedRole]
   );
 
-  const cancelQueue = useCallback(() => {
-    pendingQueueRef.current = null;
-    socketRef.current?.emit('queue:cancel');
+  const cancelQueue = useCallback(async () => {
     setQueueState('idle');
-  }, []);
+    try {
+      const res = await apiFetch('/api/queue/cancel', { method: 'POST' });
+      if (res.ok && res.data?.counts) setQueueCounts(res.data.counts);
+    } catch {}
+  }, [apiFetch]);
 
   const notifyTyping = useCallback(
     (isTyping) => {
       const roomId = session?.roomId;
       if (!roomId || session?.closedPermanently || session?.partnerLeft) return;
 
-      socketRef.current?.emit('chat:typing', { roomId, isTyping: Boolean(isTyping) });
+      apiFetch('/api/chat/typing', {
+        method: 'POST',
+        body: { roomId, isTyping: Boolean(isTyping) },
+      }).catch(() => {});
 
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
       if (isTyping) {
         typingStopTimerRef.current = setTimeout(() => {
-          socketRef.current?.emit('chat:typing', { roomId, isTyping: false });
-        }, 1400);
+          apiFetch('/api/chat/typing', {
+            method: 'POST',
+            body: { roomId, isTyping: false },
+          }).catch(() => {});
+        }, 1600);
       }
     },
-    [session?.closedPermanently, session?.partnerLeft, session?.roomId]
+    [apiFetch, session?.closedPermanently, session?.partnerLeft, session?.roomId]
   );
 
   const sendMessage = useCallback(
-    (rawText) => {
+    async (rawText) => {
       const trimmed = String(rawText || '').trim();
       const roomId = session?.roomId;
       if (!trimmed || !roomId || session?.closedPermanently || session?.partnerLeft) {
-        return Promise.resolve({ ok: false, error: 'INVALID_STATE' });
-      }
-      if (!socketRef.current?.connected) {
-        return Promise.resolve({ ok: false, error: 'OFFLINE' });
+        return { ok: false, error: 'INVALID_STATE' };
       }
 
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
-      socketRef.current.emit('chat:typing', { roomId, isTyping: false });
-
-      return new Promise((resolve) => {
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (!settled) {
-            settled = true;
-            resolve({ ok: false, error: 'TIMEOUT' });
-          }
-        }, 8000);
-
-        socketRef.current.emit('chat:message', { roomId, text: trimmed }, (ack) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          if (ack?.ok && ack.message) {
-            setSession((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    messages: [...prev.messages, ack.message],
-                  }
-                : prev
-            );
-            resolve({ ok: true, message: ack.message });
-          } else {
-            if (ack?.error === 'RATE_LIMITED') {
-              setSession((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      messages: [
-                        ...prev.messages,
-                        {
-                          id: `sys-rate-${Date.now()}`,
-                          sender: 'system',
-                          text: 'คุณส่งข้อความเร็วเกินไป กรุณาเว้นจังหวะสักครู่นะครับ',
-                          timestamp: '',
-                        },
-                      ],
-                    }
-                  : prev
-              );
-            }
-            resolve({ ok: false, error: ack?.error || 'SEND_FAILED' });
-          }
+      try {
+        const res = await apiFetch('/api/chat/message', {
+          method: 'POST',
+          body: { roomId, text: trimmed },
         });
-      });
-    },
-    [session?.closedPermanently, session?.partnerLeft, session?.roomId]
-  );
-
-  const sendEmpathy = useCallback(
-    (actionId) => {
-      const roomId = session?.roomId;
-      if (!roomId || session?.closedPermanently || session?.partnerLeft) return;
-
-      socketRef.current?.emit('chat:empathy', { roomId, actionId }, (ack) => {
-        if (ack?.ok) {
-          if (ack.glow) triggerGlow(ack.glow);
-          if (ack.event) {
-            setSession((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    messages: [...prev.messages, ack.event],
-                  }
-                : prev
-            );
+        if (res.ok && res.data?.message) {
+          const msg = res.data.message;
+          if (msg.numericId && msg.numericId > lastMsgIdRef.current) {
+            lastMsgIdRef.current = msg.numericId;
           }
-          if (soundEnabledRef.current) {
-            soundEngine.playNotification('empathy');
-          }
+          setSession((prev) => {
+            if (!prev) return prev;
+            if (prev.messages.some((m) => m.id === msg.id)) return prev;
+            return { ...prev, messages: [...prev.messages, msg] };
+          });
+          return { ok: true, message: msg };
         }
-      });
-    },
-    [session?.closedPermanently, session?.partnerLeft, session?.roomId, triggerGlow]
-  );
-
-  const reportPartner = useCallback(
-    (reasonId, note = '') => {
-      const roomId = session?.roomId || getSavedRoomId();
-      pendingQueueRef.current = null;
-      setSavedRoomId(null);
-      setIsPartnerTyping(false);
-
-      return new Promise((resolve) => {
-        if (!roomId) {
-          resolve({ ok: false });
-          return;
-        }
-        socketRef.current?.emit('room:report', { roomId, reasonId, note }, (ack) => {
+        if (res.data?.error === 'RATE_LIMITED') {
           setSession((prev) =>
             prev
               ? {
                   ...prev,
-                  connectionStatus: 'closed',
-                  closedPermanently: true,
+                  messages: [
+                    ...prev.messages,
+                    {
+                      id: `sys-rate-${Date.now()}`,
+                      sender: 'system',
+                      text: 'คุณส่งข้อความเร็วเกินไป กรุณาเว้นจังหวะสักครู่นะครับ',
+                      timestamp: '',
+                    },
+                  ],
                 }
-              : null
+              : prev
           );
-          setQueueState('idle');
-          setModerationNotice({
-            type: 'info',
-            text: 'ส่งรายงานเรียบร้อยแล้ว ระบบได้ปิดห้องและบล็อกไม่ให้คุณถูกจับคู่กับผู้ใช้นี้อีกครับ',
-          });
-          resolve(ack || { ok: true });
-        });
-      });
+        }
+        return { ok: false, error: res.data?.error || 'SEND_FAILED' };
+      } catch {
+        return { ok: false, error: 'OFFLINE' };
+      }
     },
-    [session?.roomId]
+    [apiFetch, session?.closedPermanently, session?.partnerLeft, session?.roomId]
   );
 
-  const closeRoom = useCallback(() => {
-    const roomId = session?.roomId || getSavedRoomId();
-    pendingQueueRef.current = null;
-    setSavedRoomId(null);
-    setIsPartnerTyping(false);
-    if (roomId) {
-      socketRef.current?.emit('room:close', { roomId });
-    }
-    setSession((prev) =>
-      prev
-        ? {
-            ...prev,
-            connectionStatus: 'closed',
-            closedPermanently: true,
+  const sendEmpathy = useCallback(
+    async (actionId) => {
+      const roomId = session?.roomId;
+      if (!roomId || session?.closedPermanently || session?.partnerLeft) return;
+
+      try {
+        const res = await apiFetch('/api/chat/empathy', {
+          method: 'POST',
+          body: { roomId, actionId },
+        });
+        if (res.ok) {
+          if (res.data?.glow) triggerGlow(res.data.glow);
+          if (res.data?.event) {
+            const ev = res.data.event;
+            if (ev.numericId && ev.numericId > lastMsgIdRef.current) {
+              lastMsgIdRef.current = ev.numericId;
+            }
+            setSession((prev) => {
+              if (!prev || prev.messages.some((m) => m.id === ev.id)) return prev;
+              return { ...prev, messages: [...prev.messages, ev] };
+            });
           }
-        : null
+          if (soundEnabledRef.current) soundEngine.playNotification('empathy');
+        }
+      } catch {}
+    },
+    [apiFetch, session?.closedPermanently, session?.partnerLeft, session?.roomId, triggerGlow]
+  );
+
+  const reportPartner = useCallback(
+    async (reasonId, note = '') => {
+      const roomId = session?.roomId || activeRoomIdRef.current || getSavedRoomId();
+      setSavedRoomId(null);
+      activeRoomIdRef.current = null;
+      lastMsgIdRef.current = 0;
+      setIsPartnerTyping(false);
+
+      if (!roomId) return { ok: false };
+      try {
+        const res = await apiFetch('/api/room/report', {
+          method: 'POST',
+          body: { roomId, reasonId, note },
+        });
+        setSession((prev) =>
+          prev ? { ...prev, connectionStatus: 'closed', closedPermanently: true } : null
+        );
+        setQueueState('idle');
+        setModerationNotice({
+          type: 'info',
+          text: 'ส่งรายงานเรียบร้อยแล้ว ระบบได้ปิดห้อง ลบข้อความ และบล็อกไม่ให้คุณถูกจับคู่กับผู้ใช้นี้อีกครับ',
+        });
+        return res.data || { ok: true };
+      } catch {
+        return { ok: false };
+      }
+    },
+    [apiFetch, session?.roomId]
+  );
+
+  const closeRoom = useCallback(async () => {
+    const roomId = session?.roomId || activeRoomIdRef.current || getSavedRoomId();
+    setSavedRoomId(null);
+    activeRoomIdRef.current = null;
+    lastMsgIdRef.current = 0;
+    setIsPartnerTyping(false);
+    setSession((prev) =>
+      prev ? { ...prev, connectionStatus: 'closed', closedPermanently: true } : null
     );
     setQueueState('idle');
-  }, [session?.roomId]);
+    if (roomId) {
+      apiFetch('/api/room/close', { method: 'POST', body: { roomId } }).catch(() => {});
+    }
+  }, [apiFetch, session?.roomId]);
 
   const clearModerationNotice = useCallback(() => setModerationNotice(null), []);
 

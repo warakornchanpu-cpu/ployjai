@@ -2,22 +2,24 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useNavigate } from 'react-router-dom';
 import { useChatService } from '../hooks/useChatService';
 import { soundEngine } from '../services/soundEngine';
-import {
-  isFirebaseConfigured,
-  signInWithFirebaseGoogle,
-  signOutFirebase,
-  subscribeFirebaseAuth,
-} from '../services/firebaseAuth';
 
 const AppContext = createContext(null);
 
-const AUTH_STORAGE_KEY = 'ploijai_auth_user';
+const AUTH_STORAGE_KEY = 'ploijai_php_auth';
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+
+const AUTH_ERROR_TH = {
+  INVALID_EMAIL: 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง',
+  WEAK_PASSWORD: 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร',
+  EMAIL_EXISTS: 'อีเมลนี้ถูกสมัครใช้งานไปแล้ว กรุณาเข้าสู่ระบบแทน',
+  INVALID_CREDENTIALS: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+  DB_CONNECTION_ERROR: 'เชื่อมต่อฐานข้อมูล MySQL ไม่ได้ (กรุณาเปิด MySQL ใน XAMPP Control Panel)',
+};
 
 export function AppProvider({ children }) {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(() => {
-    if (isFirebaseConfigured) return null;
     try {
       const raw = localStorage.getItem(AUTH_STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
@@ -25,79 +27,97 @@ export function AppProvider({ children }) {
       return null;
     }
   });
-  const [authLoading, setAuthLoading] = useState(isFirebaseConfigured);
+  const [authLoading, setAuthLoading] = useState(() => Boolean(user?.token));
   const [authError, setAuthError] = useState(null);
 
   const [rainOn, setRainOn] = useState(false);
   const [lofiOn, setLofiOn] = useState(false);
 
+  // Verify saved PHP/MySQL session token on load
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
-    const unsub = subscribeFirebaseAuth((fbUser) => {
-      setUser(fbUser);
+    if (!user?.token) {
       setAuthLoading(false);
-    });
-    return unsub;
-  }, []);
+      return;
+    }
+    let active = true;
+    fetch(`${API_BASE}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${user.token}` },
+    })
+      .then((res) => {
+        if (!active) return;
+        if (res.status === 401) {
+          try {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+          } catch {}
+          setUser(null);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleMatched = useCallback(
     (role) => {
-      navigate(role === 'listener' ? '/vchat' : '/chat', { replace: true });
+      navigate(role === 'listener' ? '/vchat' : '/chat', { replace: true, viewTransition: true });
     },
     [navigate]
   );
 
   const chat = useChatService({
     onMatched: handleMatched,
-    idToken: user?.idToken || null,
+    idToken: user?.token || null,
   });
 
-  const loginWithGoogle = useCallback(async () => {
+  const authenticateWithEmail = useCallback(async ({ mode = 'login', email, password }) => {
     setAuthError(null);
-    if (isFirebaseConfigured) {
-      try {
-        const fbUser = await signInWithFirebaseGoogle();
-        setUser(fbUser);
-        soundEngine.playCelestialChime();
-        return fbUser;
-      } catch (err) {
-        const msg =
-          err?.code === 'auth/popup-closed-by-user'
-            ? 'คุณปิดหน้าต่างล็อกอิน Google ก่อนดำเนินการเสร็จสิ้น'
-            : err?.code === 'auth/unauthorized-domain'
-              ? 'โดเมนนี้ยังไม่ได้เพิ่มใน Authorized Domains ของ Firebase Console'
-              : 'ไม่สามารถเข้าสู่ระบบด้วย Google ได้ กรุณาลองใหม่อีกครั้ง';
-        setAuthError(msg);
-        throw err;
-      }
-    }
-
-    const demoUser = {
-      uid: `demo_${Date.now().toString(36)}`,
-      provider: 'google.com',
-      mode: 'demo',
-      signedInAt: new Date().toISOString(),
-    };
+    const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
     try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(demoUser));
-    } catch {}
-    setUser(demoUser);
-    soundEngine.playCelestialChime();
-    return demoUser;
+      const res = await fetch(`${API_BASE}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const json = await res.json().catch(() => ({ ok: false, error: 'NETWORK_ERROR' }));
+      if (!res.ok || !json.ok || !json.user) {
+        const msg =
+          AUTH_ERROR_TH[json.error] || json.hint || 'ไม่สามารถเข้าสู่ระบบได้ กรุณาลองใหม่อีกครั้ง';
+        setAuthError(msg);
+        throw new Error(msg);
+      }
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(json.user));
+      } catch {}
+      setUser(json.user);
+      soundEngine.playCelestialChime();
+      return json.user;
+    } catch (err) {
+      if (!err?.message || err.message === 'Failed to fetch') {
+        const msg = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ PHP ได้ กรุณาตรวจสอบว่าเปิดเซิร์ฟเวอร์แล้ว';
+        setAuthError(msg);
+      }
+      throw err;
+    }
   }, []);
 
   const logout = useCallback(async () => {
     chat.closeRoom();
-    if (isFirebaseConfigured) {
-      await signOutFirebase().catch(() => {});
-    } else {
-      try {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-      } catch {}
+    if (user?.token) {
+      fetch(`${API_BASE}/api/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${user.token}` },
+      }).catch(() => {});
     }
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {}
     setUser(null);
-    navigate('/');
-  }, [chat, navigate]);
+    navigate('/', { viewTransition: true });
+  }, [chat, navigate, user?.token]);
 
   const toggleRain = useCallback(() => {
     setRainOn((prev) => soundEngine.setRain(!prev));
@@ -112,9 +132,9 @@ export function AppProvider({ children }) {
       user,
       authLoading,
       authError,
-      isFirebaseConfigured,
+      setAuthError,
       isAuthenticated: Boolean(user),
-      loginWithGoogle,
+      authenticateWithEmail,
       logout,
       rainOn,
       lofiOn,
@@ -126,7 +146,7 @@ export function AppProvider({ children }) {
       user,
       authLoading,
       authError,
-      loginWithGoogle,
+      authenticateWithEmail,
       logout,
       rainOn,
       lofiOn,
