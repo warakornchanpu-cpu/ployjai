@@ -48,7 +48,7 @@ export default function HomePage() {
     <div className="flex min-h-[100dvh] flex-col">
       <Navbar />
 
-      <main className="safe-x compact-short-vh mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center py-6 sm:py-8 lg:py-10">
+      <main className="safe-x compact-short-vh mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center py-4 sm:py-8 lg:py-10">
         {moderationNotice && (
           <div
             role="status"

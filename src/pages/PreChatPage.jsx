@@ -110,7 +110,7 @@ export default function PreChatPage() {
               <button
                 type="button"
                 onClick={() => handleSelectRole('venter')}
-                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
                   selectedRole === 'venter'
                     ? 'bg-[#D6C2FF] text-[#291E4E] shadow-[0_4px_14px_rgba(214,194,255,0.35)]'
                     : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
@@ -123,7 +123,7 @@ export default function PreChatPage() {
               <button
                 type="button"
                 onClick={() => handleSelectRole('listener')}
-                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
+                className={`flex-1 sm:flex-initial min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
                   selectedRole === 'listener'
                     ? 'bg-[#F2B5D4] text-[#291E4E] shadow-[0_4px_14px_rgba(242,181,212,0.35)]'
                     : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
@@ -198,7 +198,7 @@ export default function PreChatPage() {
                   type="button"
                   disabled={!socketConnected}
                   onClick={handleReadyToMatch}
-                  className="btn-mint w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold disabled:opacity-45 cursor-pointer"
+                  className="btn-mint w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold disabled:opacity-45 cursor-pointer"
                 >
                   <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4" />
                   <span>พร้อมจับคู่</span>
@@ -207,7 +207,7 @@ export default function PreChatPage() {
                 <button
                   type="button"
                   onClick={handleCancelQueue}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/15 px-5 py-2.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#F2B5D4]/30 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/15 px-5 py-2.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#F2B5D4]/30 cursor-pointer"
                 >
                   <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
                   <span>ยกเลิกคิว</span>
@@ -218,7 +218,7 @@ export default function PreChatPage() {
                 type="button"
                 onClick={() => setSoundAlertEnabled(!soundAlertEnabled)}
                 aria-pressed={soundAlertEnabled}
-                className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer ${
+                className={`w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer ${
                   soundAlertEnabled
                     ? 'border-[#D6C2FF]/45 bg-[#D6C2FF]/15 text-[#FAF7FF]'
                     : 'glass-subcard text-[#DCD2F5]'

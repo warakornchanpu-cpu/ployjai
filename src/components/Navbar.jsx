@@ -80,8 +80,8 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Menu */}
       {mobileOpen && (
-        <div className="safe-x border-t border-white/10 bg-[#2E2256]/96 py-3 md:hidden">
-          <nav className="flex flex-col gap-1">
+        <div className="modal-backdrop-enter safe-x border-t border-white/10 bg-[#2E2256]/96 py-3 md:hidden">
+          <nav className="flex flex-col gap-1.5">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -90,10 +90,10 @@ export default function Navbar() {
                 viewTransition
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `rounded-xl px-3.5 py-2.5 text-sm transition ${
+                  `min-h-[44px] flex items-center rounded-xl px-4 py-2.5 text-sm transition ${
                     isActive
-                      ? 'bg-white/12 font-medium text-[#D6C2FF]'
-                      : 'text-[#DCD2F5] hover:bg-white/5 hover:text-[#FAF7FF]'
+                      ? 'bg-white/15 font-medium text-[#FAF7FF]'
+                      : 'text-[#DCD2F5] hover:bg-white/6 hover:text-[#FAF7FF]'
                   }`
                 }
               >

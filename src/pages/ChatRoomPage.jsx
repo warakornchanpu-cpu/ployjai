@@ -193,11 +193,11 @@ export default function ChatRoomPage() {
       {/* Chat Header */}
       <header className="safe-top z-20 border-b border-white/12 bg-[#2E2256]/88 backdrop-blur-xl">
         <div className="safe-x mx-auto flex max-w-5xl items-center justify-between gap-2 py-2.5 sm:py-3">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt="PloiJai"
-              className="h-7 sm:h-8 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(200,182,255,0.25)]"
+              className="hidden sm:block h-8 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(200,182,255,0.25)]"
             />
 
             <div className="min-w-0">
@@ -248,15 +248,17 @@ export default function ChatRoomPage() {
             </div>
           </div>
 
-          {/* Right Controls: Ambient Sound, 1323 Crisis Hotline, Alert Sound, Report, Close */}
+          {/* Right Controls: Ambient Sound (sm+), 1323 Crisis Hotline, Alert Sound, Report, Close */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <AmbientSoundControls compact />
+            <div className="hidden sm:block">
+              <AmbientSoundControls compact />
+            </div>
 
             <a
               href="tel:1323"
               aria-label="โทรสายด่วนสุขภาพจิต 1323 ตลอด 24 ชั่วโมง"
               title="สายด่วนสุขภาพจิต 1323 (24 ชม.)"
-              className="inline-flex items-center justify-center gap-1 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-2.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/24"
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-2.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/24"
             >
               <Icon icon="solar:phone-calling-rounded-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
               <span className="hidden md:inline tabular-nums">1323</span>
@@ -413,11 +415,15 @@ export default function ChatRoomPage() {
                   type="button"
                   onClick={handlePickIcebreaker}
                   title="สุ่มประโยคทักทายหรือคำถามเริ่มต้นให้เติมลงกล่องพิมพ์"
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/45 bg-[#D6C2FF]/14 px-3 py-1 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#D6C2FF]/26 cursor-pointer"
+                  className="shrink-0 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#D6C2FF]/45 bg-[#D6C2FF]/14 px-3 py-1 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#D6C2FF]/26 cursor-pointer"
                 >
                   <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
                   <span>สุ่มคำทักทาย</span>
                 </button>
+
+                <div className="shrink-0 sm:hidden">
+                  <AmbientSoundControls compact />
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} className="flex items-end gap-2">
@@ -441,7 +447,7 @@ export default function ChatRoomPage() {
                 <button
                   type="submit"
                   disabled={!draft.trim() || isSending || !socketConnected}
-                  className="btn-mint shrink-0 inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2.5 sm:py-3 text-sm disabled:opacity-45 cursor-pointer"
+                  className="btn-mint shrink-0 inline-flex min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2.5 sm:py-3 text-sm disabled:opacity-45 cursor-pointer"
                 >
                   <span>ส่ง</span>
                   <Icon icon="solar:plain-2-bold-duotone" className="h-4 w-4 shrink-0" />
