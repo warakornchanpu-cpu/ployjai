@@ -75,6 +75,11 @@ function get_anonymous_user_id(string $fallbackClientId): string {
     return $clean ?: $fallbackClientId;
 }
 
+function get_ip_hash(): string {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    return 'ip_' . substr(hash('sha256', 'ploijai:' . $ip), 0, 24);
+}
+
 function is_banned(PDO $pdo, string $id): bool {
     $stmt = $pdo->prepare('SELECT 1 FROM bans WHERE target_id = ? LIMIT 1');
     $stmt->execute([$id]);
@@ -207,8 +212,9 @@ try {
     if ($method === 'POST' && $path === '/api/queue/join') {
         $clientId = get_client_id();
         $userId = get_anonymous_user_id($clientId);
+        $ipHash = get_ip_hash();
 
-        if (is_banned($pdo, $userId) || is_banned($pdo, $clientId)) {
+        if (is_banned($pdo, $userId) || is_banned($pdo, $clientId) || is_banned($pdo, $ipHash)) {
             send_json(403, ['ok' => false, 'error' => 'BANNED']);
         }
 
@@ -310,6 +316,7 @@ try {
     if ($method === 'GET' && $path === '/api/poll') {
         $clientId = get_client_id();
         $userId = get_anonymous_user_id($clientId);
+        $ipHash = get_ip_hash();
         $roomIdParam = trim((string)($_GET['roomId'] ?? ''));
         $afterId = max(0, (int)($_GET['afterId'] ?? 0));
 
@@ -317,7 +324,7 @@ try {
         $pdo->prepare('UPDATE match_queue SET last_seen_at = NOW() WHERE client_id = ?')->execute([$clientId]);
         $counts = get_queue_counts($pdo, $cfg['queue_stale_sec']);
 
-        if (is_banned($pdo, $userId) || is_banned($pdo, $clientId)) {
+        if (is_banned($pdo, $userId) || is_banned($pdo, $clientId) || is_banned($pdo, $ipHash)) {
             $pdo->prepare('DELETE FROM match_queue WHERE client_id = ?')->execute([$clientId]);
             send_json(200, ['ok' => true, 'banned' => true, 'counts' => $counts]);
         }

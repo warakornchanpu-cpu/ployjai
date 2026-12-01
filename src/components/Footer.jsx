@@ -17,19 +17,8 @@ export default function Footer() {
     <footer className="safe-bottom mt-auto border-t border-white/10 bg-[#2B2050]/80 backdrop-blur-lg">
       <div className="safe-x mx-auto max-w-7xl py-6 sm:py-7">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-          {/* Left: Social & Expandable Share */}
+          {/* Left: Expandable Share */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="https://www.facebook.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs sm:text-sm text-[#FAF7FF] transition hover:border-[#D6C2FF]/50 hover:bg-white/10"
-            >
-              <Icon icon="ri:facebook-circle-fill" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
-              <span>Facebook Page</span>
-              <Icon icon="solar:square-top-down-bold-duotone" className="h-3.5 w-3.5 text-[#D6C2FF] shrink-0" />
-            </a>
-
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
