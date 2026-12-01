@@ -68,6 +68,19 @@ export default function ContactUsPage() {
               </button>
             </div>
           </div>
+
+          <div className="pt-1">
+            <a
+              href="https://www.facebook.com/share/1A1EajdSsz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-rose inline-flex items-center gap-2 px-6 py-2.5 text-sm font-medium"
+            >
+              <Icon icon="ri:facebook-circle-fill" className="h-4 w-4 text-[#F2B5D4]" />
+              <span>ติดตามเพจ Facebook ของ PloiJai</span>
+              <Icon icon="solar:square-top-down-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+            </a>
+          </div>
         </div>
       </main>
 
