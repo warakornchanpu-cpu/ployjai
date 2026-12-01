@@ -1,0 +1,548 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { Icon } from '@iconify/react';
+import { useApp } from '../context/AppContext';
+import AmbientSoundControls from '../components/AmbientSoundControls';
+
+const EMPATHY_ICON_IDS = {
+  hug: 'ph:heart-duotone',
+  pat: 'ph:hand-heart-duotone',
+  cocoa: 'ph:coffee-duotone',
+};
+
+export default function ChatRoomPage({ routeRole = 'venter' }) {
+  const navigate = useNavigate();
+  const { isAuthenticated, authLoading, chat } = useApp();
+  const [draft, setDraft] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('harassment');
+  const [reportNote, setReportNote] = useState('');
+  const bottomRef = useRef(null);
+  const textareaRef = useRef(null);
+
+  const {
+    session,
+    socketConnected,
+    socketError,
+    rejoinChecked,
+    soundAlertEnabled,
+    setSoundAlertEnabled,
+    isPartnerTyping,
+    activeEmpathyGlow,
+    empathyActions,
+    reportReasons,
+    notifyTyping,
+    sendMessage,
+    sendEmpathy,
+    reportPartner,
+    closeRoom,
+  } = chat;
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [session?.messages?.length, isPartnerTyping]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (session && !session.closedPermanently && !session.partnerLeft) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [session]);
+
+  useEffect(() => {
+    if (!reportModalOpen && !confirmExitOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setReportModalOpen(false);
+        setConfirmExitOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [reportModalOpen, confirmExitOpen]);
+
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <Navigate
+        to="/auth"
+        state={{ from: routeRole === 'listener' ? '/vchat' : '/chat' }}
+        replace
+      />
+    );
+  }
+
+  if (authLoading || !rejoinChecked) {
+    return (
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-sm text-[#DCD2F5]">
+          {socketError
+            ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ห้องสนทนาได้ กำลังลองเชื่อมต่อใหม่...'
+            : 'กำลังเชื่อมต่อห้องสนทนา...'}
+        </p>
+        {socketError && (
+          <button
+            type="button"
+            onClick={() => navigate('/', { replace: true })}
+            className="rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs text-[#FAF7FF] transition hover:bg-white/12 cursor-pointer"
+          >
+            กลับหน้าแรก
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (!session || session.closedPermanently) {
+    return <Navigate to="/prechat" replace />;
+  }
+
+  const isEnded = Boolean(session.partnerLeft);
+  const isReconnecting = !isEnded && session.connectionStatus === 'reconnecting';
+
+  const handleDraftChange = (e) => {
+    const next = e.target.value;
+    setDraft(next);
+    notifyTyping(next.trim().length > 0);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 128)}px`;
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+    if (!draft.trim() || isEnded || isSending) return;
+    setIsSending(true);
+    try {
+      const res = await sendMessage(draft);
+      if (res?.ok) {
+        setDraft('');
+        if (textareaRef.current) {
+          textareaRef.current.style.height = 'auto';
+        }
+      }
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleTextareaKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  };
+
+  const handleConfirmClose = () => {
+    setConfirmExitOpen(false);
+    closeRoom();
+    navigate('/', { replace: true });
+  };
+
+  const handleReportSubmit = async (e) => {
+    e.preventDefault();
+    await reportPartner(reportReason, reportNote);
+    setReportModalOpen(false);
+    setReportNote('');
+    navigate('/', { replace: true });
+  };
+
+  return (
+    <div className="relative flex h-[100dvh] flex-col overflow-hidden">
+      {/* Subtle Full-Screen Empathy Warm Glow Animation */}
+      {activeEmpathyGlow && (
+        <div
+          key={activeEmpathyGlow.id}
+          className="empathy-glow-overlay fixed inset-0 z-30"
+          style={{
+            background: `radial-gradient(circle at center, ${activeEmpathyGlow.color} 0%, rgba(30,27,46,0) 72%)`,
+          }}
+        />
+      )}
+
+      {/* Chat Header */}
+      <header className="safe-top z-20 border-b border-white/12 bg-[#2E2256]/88 backdrop-blur-xl">
+        <div className="safe-x mx-auto flex max-w-5xl items-center justify-between gap-2 py-2.5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <img
+              src="/logo.png"
+              alt="PloiJai"
+              className="h-7 sm:h-8 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(200,182,255,0.25)]"
+            />
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="truncate text-sm sm:text-base font-semibold text-[#FAF7FF]">
+                  {session.partnerPersona}
+                </span>
+                <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] sm:text-[11px] text-[#DCD2F5]">
+                  {session.partnerRole === 'listener' ? 'ผู้รับฟัง' : 'ผู้ระบาย'}
+                </span>
+              </div>
+
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      isEnded
+                        ? 'bg-[#DCD2F5]/50'
+                        : isReconnecting
+                          ? 'animate-ping bg-[#F2B5D4]'
+                          : 'bg-[#D6C2FF]'
+                    }`}
+                  />
+                  <span
+                    className={
+                      isEnded
+                        ? 'text-[#DCD2F5]'
+                        : isReconnecting
+                          ? 'text-[#F2B5D4]'
+                          : 'text-[#D6C2FF]'
+                    }
+                  >
+                    {isEnded
+                      ? 'จบการสนทนาแล้ว'
+                      : isReconnecting
+                        ? 'กำลังเชื่อมต่อใหม่...'
+                        : 'เชื่อมต่อแล้ว'}
+                  </span>
+                  <Icon icon="ph:broadcast-duotone" className="h-3.5 w-3.5 text-[#DCD2F5]/70 shrink-0" />
+                </span>
+
+                {session.myPersona && (
+                  <span className="hidden sm:inline text-[#DCD2F5]/75">
+                    · ชื่อแฝงของคุณ: {session.myPersona}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Controls: Ambient Sound, Alert Sound, Report, Close */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <AmbientSoundControls compact />
+
+            <button
+              type="button"
+              onClick={() => setSoundAlertEnabled(!soundAlertEnabled)}
+              aria-pressed={soundAlertEnabled}
+              aria-label={soundAlertEnabled ? 'ปิดเสียงแจ้งเตือนข้อความ' : 'เปิดเสียงแจ้งเตือนข้อความ'}
+              title={soundAlertEnabled ? 'ปิดเสียงแจ้งเตือน' : 'เปิดเสียงแจ้งเตือน'}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                soundAlertEnabled
+                  ? 'border-[#D6C2FF]/40 bg-[#D6C2FF]/15 text-[#FAF7FF]'
+                  : 'border-white/15 bg-white/5 text-[#DCD2F5]'
+              }`}
+            >
+              <Icon
+                icon={soundAlertEnabled ? 'ph:bell-ringing-duotone' : 'ph:bell-slash-duotone'}
+                className={`h-4 w-4 ${soundAlertEnabled ? 'text-[#D6C2FF]' : ''}`}
+              />
+              <span className="hidden lg:inline">
+                เสียงเตือน: {soundAlertEnabled ? 'เปิด' : 'ปิด'}
+              </span>
+            </button>
+
+            {!isEnded && (
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(true)}
+                aria-label="รายงานพฤติกรรมไม่เหมาะสม"
+                title="รายงานพฤติกรรมไม่เหมาะสม"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 sm:px-3 py-1.5 text-xs text-[#DCD2F5] transition hover:border-[#FF8FA3]/55 hover:text-[#FAF7FF] cursor-pointer"
+              >
+                <Icon icon="ph:flag-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
+                <span className="hidden sm:inline">รายงาน</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => (isEnded ? handleConfirmClose() : setConfirmExitOpen(true))}
+              aria-label={isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/55 bg-[#FF8FA3]/18 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#FF8FA3]/32 cursor-pointer"
+            >
+              <Icon icon="ph:x-circle-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
+              <span className="hidden xs:inline sm:inline">
+                {isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
+              </span>
+              <span className="inline sm:hidden">{isEnded ? 'ออก' : 'ปิดห้อง'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Scrollable Chat Message Area */}
+      <main className="safe-x z-10 flex-1 overflow-y-auto py-3.5 sm:py-5">
+        <div className="mx-auto flex max-w-5xl flex-col gap-3">
+          {session.messages.map((msg) => {
+            if (msg.sender === 'system') {
+              return (
+                <div key={msg.id} className="my-0.5 flex justify-center">
+                  <div className="max-w-full rounded-2xl sm:rounded-full border border-white/12 bg-[#2E2256]/70 px-3.5 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5] backdrop-blur-md">
+                    {msg.text}
+                  </div>
+                </div>
+              );
+            }
+
+            if (msg.sender === 'empathy') {
+              return (
+                <div key={msg.id} className="my-0.5 flex justify-center">
+                  <div className="max-w-full rounded-2xl sm:rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/18 px-3.5 py-1.5 text-center text-[11px] sm:text-xs font-medium text-[#FAF7FF] shadow-[0_0_18px_rgba(242,181,212,0.22)]">
+                    ✦ {msg.text} · {msg.timestamp}
+                  </div>
+                </div>
+              );
+            }
+
+            const isMe = msg.sender === 'me';
+            return (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[88%] sm:max-w-[74%] lg:max-w-[64%] rounded-[20px] px-4 py-2.5 sm:py-3 text-sm leading-relaxed shadow-md ${
+                    isMe
+                      ? 'rounded-br-md bg-[#D6C2FF] text-[#2E2256] font-medium shadow-[0_4px_18px_rgba(214,194,255,0.2)]'
+                      : 'rounded-bl-md border border-white/14 bg-[#47367A]/80 text-[#FAF7FF] backdrop-blur-md'
+                  }`}
+                >
+                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                </div>
+                <span className="mt-1 px-1 text-[10px] sm:text-[11px] text-[#DCD2F5]/75 tabular-nums">
+                  {msg.timestamp}
+                </span>
+              </div>
+            );
+          })}
+
+          {isPartnerTyping && !isEnded && (
+            <div className="flex items-start">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#47367A]/75 px-3.5 py-1.5 text-xs text-[#DCD2F5]">
+                <span className="tracking-widest text-[#D6C2FF] animate-pulse">...</span>
+                <span>{session.partnerPersona} กำลังพิมพ์</span>
+              </div>
+            </div>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+      </main>
+
+      {/* Quick Empathy Bar + Message Compose Bar */}
+      <div
+        className="z-20 border-t border-white/12 bg-[#2E2256]/90 backdrop-blur-xl"
+        style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom, 0px))' }}
+      >
+        <div className="safe-x mx-auto max-w-5xl pt-2.5 space-y-2">
+          {isEnded ? (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 py-1.5">
+              <span className="text-xs sm:text-sm text-[#DCD2F5]">
+                ห้องสนทนานี้สิ้นสุดลงแล้ว คุณสามารถกลับไปเข้าคิวจับคู่ใหม่ได้ทุกเมื่อ
+              </span>
+              <button
+                type="button"
+                onClick={handleConfirmClose}
+                className="btn-mint w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm cursor-pointer"
+              >
+                กลับไปหน้าแรก / จับคู่ใหม่ →
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                <span className="shrink-0 text-[11px] text-[#DCD2F5]">ส่งความอบอุ่น:</span>
+                {empathyActions.map((act) => {
+                  const iconId = EMPATHY_ICON_IDS[act.id] || 'ph:heart-duotone';
+                  return (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => sendEmpathy(act.id)}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/35 bg-[#F2B5D4]/12 px-3 py-1 text-xs text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#F2B5D4]/28 cursor-pointer"
+                    >
+                      <Icon icon={iconId} className="h-4 w-4 text-[#F2B5D4] shrink-0" />
+                      <span>{act.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex items-end gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <textarea
+                    ref={textareaRef}
+                    rows={1}
+                    value={draft}
+                    onChange={handleDraftChange}
+                    onKeyDown={handleTextareaKeyDown}
+                    maxLength={1000}
+                    placeholder="พิมพ์ข้อความของคุณอย่างสบายใจ... (Shift+Enter เพื่อขึ้นบรรทัดใหม่)"
+                    className="block max-h-32 w-full resize-none rounded-3xl border border-white/15 bg-[#47367A]/75 px-4 sm:px-5 py-2.5 sm:py-3 text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/65 outline-none transition focus:border-[#D6C2FF]"
+                  />
+                  {draft.length > 800 && (
+                    <span className="pointer-events-none absolute right-3.5 bottom-1.5 text-[10px] text-[#DCD2F5]/75 tabular-nums">
+                      {draft.length}/1000
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={!draft.trim() || isSending || !socketConnected}
+                  className="btn-mint shrink-0 inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2.5 sm:py-3 text-sm disabled:opacity-45 cursor-pointer"
+                >
+                  <span>ส่ง</span>
+                  <Icon icon="ph:paper-plane-tilt-duotone" className="h-4 w-4 shrink-0" />
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Report Partner Modal */}
+      {reportModalOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReportModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-modal-title"
+        >
+          <form
+            onSubmit={handleReportSubmit}
+            className="glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
+                  <Icon icon="ph:flag-duotone" className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 id="report-modal-title" className="text-base sm:text-lg font-semibold text-[#FAF7FF]">
+                    รายงานพฤติกรรมไม่เหมาะสม
+                  </h2>
+                  <p className="text-xs text-[#DCD2F5]">
+                    ห้องจะถูกปิดทันที และระบบจะไม่จับคู่คุณกับผู้ใช้นี้อีก
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                aria-label="ปิดหน้าต่างรายงาน"
+                className="rounded-full p-1.5 text-[#DCD2F5] hover:text-[#FAF7FF] cursor-pointer"
+              >
+                <Icon icon="ph:x-bold" className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {reportReasons.map((r) => (
+                <label
+                  key={r.id}
+                  className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm cursor-pointer transition ${
+                    reportReason === r.id
+                      ? 'border-[#F2B5D4] bg-[#F2B5D4]/15 text-[#FAF7FF]'
+                      : 'border-white/12 bg-white/5 text-[#DCD2F5]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="reportReason"
+                    value={r.id}
+                    checked={reportReason === r.id}
+                    onChange={() => setReportReason(r.id)}
+                    className="accent-[#F2B5D4]"
+                  />
+                  <span>{r.label}</span>
+                </label>
+              ))}
+            </div>
+
+            <textarea
+              rows={2}
+              value={reportNote}
+              onChange={(e) => setReportNote(e.target.value)}
+              maxLength={240}
+              placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)..."
+              className="w-full rounded-2xl border border-white/15 bg-[#2E2256]/75 px-3.5 py-2.5 text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/60 outline-none focus:border-[#F2B5D4]"
+            />
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-[#FAF7FF] hover:bg-white/12 cursor-pointer"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-[#FF8FA3] px-5 py-2 text-sm font-semibold text-[#2E2256] hover:brightness-105 cursor-pointer"
+              >
+                ส่งรายงานและปิดห้อง
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Confirm Exit Modal */}
+      {confirmExitOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setConfirmExitOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="exit-modal-title"
+        >
+          <div className="glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF8FA3]/20 text-[#FF8FA3]">
+                <Icon icon="ph:warning-octagon-duotone" className="h-6 w-6" />
+              </div>
+              <div>
+                <h2 id="exit-modal-title" className="text-base sm:text-lg font-semibold text-[#FAF7FF]">
+                  ยืนยันการปิดห้องสนทนา?
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#DCD2F5]">
+                  เมื่อปิดห้องสนทนาแล้ว ข้อความทั้งหมดจะถูกลบทันที และคุณจะไม่สามารถกลับเข้ามาคุยกับคู่สนทนาคนเดิมในห้องนี้ได้อีก
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmExitOpen(false)}
+                className="rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm text-[#FAF7FF] transition hover:bg-white/12 cursor-pointer"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmClose}
+                className="rounded-full bg-[#FF8FA3] px-5 py-2 text-sm font-semibold text-[#2E2256] transition hover:brightness-105 cursor-pointer"
+              >
+                ยืนยันปิดห้อง
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
