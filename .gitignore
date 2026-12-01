@@ -8,4 +8,6 @@ server/data/*.sqlite
 server/data/*.sqlite-wal
 server/data/*.sqlite-shm
 *.log
+*.zip
+.hosting-stage/
 .DS_Store
