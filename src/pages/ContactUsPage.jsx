@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-const CONTACT_EMAIL = 'contact@ploijai.space';
+const CONTACT_EMAIL = 'ploijai.com@gmail.com';
 
 export default function ContactUsPage() {
   const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'failed'
