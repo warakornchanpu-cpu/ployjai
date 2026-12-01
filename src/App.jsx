@@ -47,9 +47,14 @@ function AnimatedRoutes() {
   );
 }
 
+const BASENAME =
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai')
+    ? '/ploijai'
+    : '';
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASENAME}>
       <AppProvider>
         <AnimatedRoutes />
       </AppProvider>

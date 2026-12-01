@@ -4,7 +4,10 @@ import { soundEngine } from '../services/soundEngine';
 
 const TAB_CLIENT_ID_KEY = 'ploijai_tab_client_id';
 const ACTIVE_ROOM_KEY = 'ploijai_active_room_id';
-const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_BASE ||
+  (typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '')
+).replace(/\/$/, '');
 
 export const REPORT_REASON_OPTIONS = [
   { id: 'harassment', label: 'คุกคามทางเพศ / ล่วงละเมิด' },

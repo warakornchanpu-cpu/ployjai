@@ -28,7 +28,7 @@ export default function Navbar() {
           className="group inline-flex min-w-0 shrink items-center text-[#FAF7FF] focus:outline-none"
         >
           <img
-            src="/logo.png"
+            src={`${import.meta.env.BASE_URL}logo.png`}
             alt="PloiJai"
             className="h-8 sm:h-10 w-auto shrink-0 object-contain drop-shadow-[0_0_12px_rgba(244,235,255,0.55)] transition duration-200 group-hover:scale-105"
           />

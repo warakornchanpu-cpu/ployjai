@@ -171,7 +171,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
         <div className="safe-x mx-auto flex max-w-5xl items-center justify-between gap-2 py-2.5 sm:py-3">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="PloiJai"
               className="h-7 sm:h-8 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(200,182,255,0.25)]"
             />

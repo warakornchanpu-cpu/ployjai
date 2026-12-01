@@ -6,7 +6,10 @@ import { soundEngine } from '../services/soundEngine';
 const AppContext = createContext(null);
 
 const AUTH_STORAGE_KEY = 'ploijai_php_auth';
-const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_BASE ||
+  (typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '')
+).replace(/\/$/, '');
 
 const AUTH_ERROR_TH = {
   INVALID_EMAIL: 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง',

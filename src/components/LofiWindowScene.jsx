@@ -115,7 +115,7 @@ export default function LofiWindowScene() {
       <div className="relative aspect-[16/9] w-full max-w-[calc(min(52dvh,430px)*16/9)] overflow-hidden bg-[#32245E] mx-auto">
         {/* Base Layer: Moonlit Night Room (Lights Off) */}
         <img
-          src="/lofi-cats-dark.webp"
+          src={`${import.meta.env.BASE_URL}lofi-cats-dark.webp`}
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -123,7 +123,7 @@ export default function LofiWindowScene() {
 
         {/* Cross-faded Layer: Warm Fairy-Lit Room (Lights On) */}
         <img
-          src="/lofi-cats-lit.webp"
+          src={`${import.meta.env.BASE_URL}lofi-cats-lit.webp`}
           alt="แก๊งแมว 5 ตัวนั่งและนอนอยู่เป็นเพื่อนริมหน้าต่างยามค่ำคืน"
           className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
             lampOn ? 'opacity-100' : 'opacity-0'
@@ -145,13 +145,13 @@ export default function LofiWindowScene() {
             }}
           >
             <img
-              src={`/cat-patch-${cat.name}-dark.webp`}
+              src={`${import.meta.env.BASE_URL}cat-patch-${cat.name}-dark.webp`}
               alt=""
               aria-hidden="true"
               className="absolute inset-0 h-full w-full object-fill"
             />
             <img
-              src={`/cat-patch-${cat.name}-lit.webp`}
+              src={`${import.meta.env.BASE_URL}cat-patch-${cat.name}-lit.webp`}
               alt=""
               aria-hidden="true"
               className={`absolute inset-0 h-full w-full object-fill transition-opacity duration-500 ${

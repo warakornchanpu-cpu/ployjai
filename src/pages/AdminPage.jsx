@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 
 const ADMIN_TOKEN_KEY = 'ploijai_admin_passcode';
+const API_BASE =
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '';
 
 export default function AdminPage() {
   const [passcode, setPasscode] = useState(() => sessionStorage.getItem(ADMIN_TOKEN_KEY) || '');
@@ -21,7 +23,7 @@ export default function AdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/overview', {
+      const res = await fetch(`${API_BASE}/api/admin/overview`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {
@@ -74,7 +76,7 @@ export default function AdminPage() {
   };
 
   const adminPost = async (endpoint, payload) => {
-    const res = await fetch(endpoint, {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -106,7 +108,7 @@ export default function AdminPage() {
         <div className="safe-x mx-auto flex max-w-6xl items-center justify-between gap-3 py-3">
           <Link to="/" className="inline-flex items-center gap-2.5 text-[#FAF7FF]">
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="PloiJai"
               className="h-8 w-auto shrink-0 object-contain"
             />

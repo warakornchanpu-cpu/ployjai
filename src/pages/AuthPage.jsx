@@ -43,7 +43,7 @@ export default function AuthPage() {
         <div className="glass-card w-full p-6 sm:p-9 space-y-6">
           <div className="text-center space-y-2">
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="PloiJai"
               className="mx-auto h-14 sm:h-16 w-auto object-contain drop-shadow-[0_6px_22px_rgba(200,182,255,0.28)]"
             />
