@@ -175,15 +175,28 @@ function format_message_for_viewer(array $row, string $viewerClientId, string $p
     ];
 }
 
-function require_admin(array $cfg): void {
+function require_admin(PDO $pdo, array $cfg): void {
     $passcode = (string)$cfg['admin_passcode'];
     if ($passcode === '') {
         send_json(503, ['ok' => false, 'error' => 'ADMIN_NOT_CONFIGURED'], true);
     }
+
+    $ipHash = get_ip_hash();
+    // Prune attempts older than 15 minutes and enforce 10-failure lockout
+    $pdo->exec('DELETE FROM admin_login_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)');
+    $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM admin_login_attempts WHERE ip_hash = ?');
+    $cntStmt->execute([$ipHash]);
+    if ((int)$cntStmt->fetchColumn() >= 10) {
+        send_json(429, ['ok' => false, 'error' => 'TOO_MANY_ATTEMPTS'], true);
+    }
+
     $token = get_bearer_token();
     if (!$token || !hash_equals($passcode, $token)) {
+        $pdo->prepare('INSERT INTO admin_login_attempts (ip_hash) VALUES (?)')->execute([$ipHash]);
         send_json(401, ['ok' => false, 'error' => 'UNAUTHORIZED'], true);
     }
+
+    $pdo->prepare('DELETE FROM admin_login_attempts WHERE ip_hash = ?')->execute([$ipHash]);
 }
 
 try {
@@ -239,7 +252,7 @@ try {
 
             $oppositeRole = $role === 'venter' ? 'listener' : 'venter';
             $stmt = $pdo->prepare(
-                'SELECT client_id, user_id, role, mood FROM match_queue WHERE role = ? ORDER BY created_at ASC FOR UPDATE'
+                'SELECT client_id, user_id, ip_hash, role, mood FROM match_queue WHERE role = ? ORDER BY created_at ASC FOR UPDATE'
             );
             $stmt->execute([$oppositeRole]);
             $candidates = $stmt->fetchAll();
@@ -266,21 +279,21 @@ try {
                 $lPersona = $personas[1];
 
                 $v = $role === 'venter'
-                    ? ['client_id' => $clientId, 'user_id' => $userId, 'mood' => $mood]
+                    ? ['client_id' => $clientId, 'user_id' => $userId, 'ip_hash' => $ipHash, 'mood' => $mood]
                     : $partner;
                 $l = $role === 'listener'
-                    ? ['client_id' => $clientId, 'user_id' => $userId, 'mood' => $mood]
+                    ? ['client_id' => $clientId, 'user_id' => $userId, 'ip_hash' => $ipHash, 'mood' => $mood]
                     : $partner;
 
                 $pdo->prepare(
                     "INSERT INTO chat_rooms (
-                        room_id, venter_client_id, venter_user_id, venter_persona, venter_mood, venter_last_seen,
-                        listener_client_id, listener_user_id, listener_persona, listener_mood, listener_last_seen, status
-                    ) VALUES (?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, NOW(), 'active')"
+                        room_id, venter_client_id, venter_user_id, venter_ip_hash, venter_persona, venter_mood, venter_last_seen,
+                        listener_client_id, listener_user_id, listener_ip_hash, listener_persona, listener_mood, listener_last_seen, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?, NOW(), 'active')"
                 )->execute([
                     $roomId,
-                    $v['client_id'], $v['user_id'], $vPersona, $v['mood'],
-                    $l['client_id'], $l['user_id'], $lPersona, $l['mood'],
+                    $v['client_id'], $v['user_id'], $v['ip_hash'] ?? null, $vPersona, $v['mood'],
+                    $l['client_id'], $l['user_id'], $l['ip_hash'] ?? null, $lPersona, $l['mood'],
                 ]);
 
                 $moodSuffix = $v['mood'] ? (' · ความรู้สึกของผู้ระบาย: #' . $v['mood']) : '';
@@ -294,8 +307,8 @@ try {
             }
 
             $pdo->prepare(
-                'INSERT INTO match_queue (client_id, user_id, role, mood, last_seen_at) VALUES (?, ?, ?, ?, NOW())'
-            )->execute([$clientId, $userId, $role, $mood]);
+                'INSERT INTO match_queue (client_id, user_id, ip_hash, role, mood, last_seen_at) VALUES (?, ?, ?, ?, ?, NOW())'
+            )->execute([$clientId, $userId, $ipHash, $role, $mood]);
 
             $pdo->commit();
             send_json(200, ['ok' => true, 'matched' => false, 'counts' => get_queue_counts($pdo, $cfg['queue_stale_sec'])]);
@@ -535,6 +548,7 @@ try {
         $reporterId = $isVenter ? $room['venter_user_id'] : $room['listener_user_id'];
         $targetId = $isVenter ? $room['listener_user_id'] : $room['venter_user_id'];
         $targetClientId = $isVenter ? $room['listener_client_id'] : $room['venter_client_id'];
+        $targetIpHash = $isVenter ? ($room['listener_ip_hash'] ?? null) : ($room['venter_ip_hash'] ?? null);
 
         $pdo->beginTransaction();
         try {
@@ -553,11 +567,17 @@ try {
             $targetBanned = false;
             if ($strikes >= $cfg['ban_threshold']) {
                 $banReason = sprintf('ถูกรายงานสะสมครบ %d ครั้ง (%s)', $strikes, REPORT_REASONS[$reasonId]);
-                $pdo->prepare(
+                $banStmt = $pdo->prepare(
                     "INSERT INTO bans (target_id, reason, banned_by) VALUES (?, ?, 'auto')
                      ON DUPLICATE KEY UPDATE reason = VALUES(reason), banned_by = 'auto', created_at = NOW()"
-                )->execute([$targetId, $banReason]);
-                $pdo->prepare('DELETE FROM match_queue WHERE user_id = ? OR client_id = ?')->execute([$targetId, $targetClientId]);
+                );
+                $banStmt->execute([$targetId, $banReason]);
+                // Also ban target IP hash so clearing browser storage cannot evade auto-ban
+                if ($targetIpHash && $targetIpHash !== $targetId) {
+                    $banStmt->execute([$targetIpHash, $banReason]);
+                }
+                $pdo->prepare('DELETE FROM match_queue WHERE user_id = ? OR client_id = ? OR ip_hash = ?')
+                    ->execute([$targetId, $targetClientId, $targetIpHash ?? '']);
                 $targetBanned = true;
             }
 
@@ -591,7 +611,7 @@ try {
 
     // --- Admin API ---
     if (str_starts_with($path, '/api/admin/')) {
-        require_admin($cfg);
+        require_admin($pdo, $cfg);
 
         if ($method === 'GET' && $path === '/api/admin/overview') {
             $counts = get_queue_counts($pdo, $cfg['queue_stale_sec']);

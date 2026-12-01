@@ -41,12 +41,29 @@ function get_pdo(): PDO {
         }
     }
 
-    // Ensure tables exist even if user created an empty database manually in phpMyAdmin
+    // Ensure tables & new security columns exist even on existing XAMPP databases
     $check = $pdo->query("SHOW TABLES LIKE 'match_queue'")->fetchColumn();
     if (!$check) {
         $schema = file_get_contents(__DIR__ . '/schema.sql');
         if ($schema !== false) {
             $pdo->exec($schema);
+        }
+    } else {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `admin_login_attempts` (
+              `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+              `ip_hash` VARCHAR(40) NOT NULL,
+              `attempted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              INDEX `idx_admin_attempts_ip_time` (`ip_hash`, `attempted_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+        $hasQIp = $pdo->query("SHOW COLUMNS FROM `match_queue` LIKE 'ip_hash'")->fetchColumn();
+        if (!$hasQIp) {
+            $pdo->exec("ALTER TABLE `match_queue` ADD COLUMN `ip_hash` VARCHAR(40) NULL AFTER `user_id`");
+        }
+        $hasRIp = $pdo->query("SHOW COLUMNS FROM `chat_rooms` LIKE 'venter_ip_hash'")->fetchColumn();
+        if (!$hasRIp) {
+            $pdo->exec("ALTER TABLE `chat_rooms` ADD COLUMN `venter_ip_hash` VARCHAR(40) NULL AFTER `venter_user_id`, ADD COLUMN `listener_ip_hash` VARCHAR(40) NULL AFTER `listener_user_id`");
         }
     }
 

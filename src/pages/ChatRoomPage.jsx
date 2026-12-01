@@ -214,9 +214,19 @@ export default function ChatRoomPage() {
             </div>
           </div>
 
-          {/* Right Controls: Ambient Sound, Alert Sound, Report, Close */}
+          {/* Right Controls: Ambient Sound, 1323 Crisis Hotline, Alert Sound, Report, Close */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AmbientSoundControls compact />
+
+            <a
+              href="tel:1323"
+              aria-label="โทรสายด่วนสุขภาพจิต 1323 ตลอด 24 ชั่วโมง"
+              title="สายด่วนสุขภาพจิต 1323 (24 ชม.)"
+              className="inline-flex items-center justify-center gap-1 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-2.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/24"
+            >
+              <Icon icon="solar:phone-calling-rounded-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+              <span className="hidden md:inline tabular-nums">1323</span>
+            </a>
 
             <button
               type="button"

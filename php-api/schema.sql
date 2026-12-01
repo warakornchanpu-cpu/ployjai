@@ -10,6 +10,7 @@ USE `ploijai_db`;
 CREATE TABLE IF NOT EXISTS `match_queue` (
   `client_id` VARCHAR(64) NOT NULL PRIMARY KEY,
   `user_id` VARCHAR(64) NOT NULL,
+  `ip_hash` VARCHAR(40) NULL,
   `role` ENUM('venter', 'listener') NOT NULL,
   `mood` VARCHAR(24) NULL,
   `last_seen_at` DATETIME NOT NULL,
@@ -22,12 +23,14 @@ CREATE TABLE IF NOT EXISTS `chat_rooms` (
   `room_id` VARCHAR(64) NOT NULL PRIMARY KEY,
   `venter_client_id` VARCHAR(64) NOT NULL,
   `venter_user_id` VARCHAR(64) NOT NULL,
+  `venter_ip_hash` VARCHAR(40) NULL,
   `venter_persona` VARCHAR(64) NOT NULL,
   `venter_mood` VARCHAR(24) NULL,
   `venter_last_seen` DATETIME NOT NULL,
   `venter_typing_until` DATETIME NULL,
   `listener_client_id` VARCHAR(64) NOT NULL,
   `listener_user_id` VARCHAR(64) NOT NULL,
+  `listener_ip_hash` VARCHAR(40) NULL,
   `listener_persona` VARCHAR(64) NOT NULL,
   `listener_mood` VARCHAR(24) NULL,
   `listener_last_seen` DATETIME NOT NULL,
@@ -76,4 +79,11 @@ CREATE TABLE IF NOT EXISTS `bans` (
 CREATE TABLE IF NOT EXISTS `blocked_pairs` (
   `pair_key` VARCHAR(140) NOT NULL PRIMARY KEY,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admin_login_attempts` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `ip_hash` VARCHAR(40) NOT NULL,
+  `attempted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_admin_attempts_ip_time` (`ip_hash`, `attempted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
