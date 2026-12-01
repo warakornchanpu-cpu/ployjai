@@ -12,46 +12,6 @@ const MOON_QUOTES = [
   '“ไม่ต้องรีบหายเศร้าในคืนเดียว ค่อยๆ หายใจเข้าลึกๆ ไปพร้อมกันนะ”',
 ];
 
-// Coordinates in 1280x720 space for each companion cat's feathered breathing layer
-const CAT_BREATHE_LAYERS = [
-  {
-    name: 'ginger',
-    left: '18.125%',
-    top: '61.111%',
-    width: '21.875%',
-    height: '25.833%',
-    duration: '3.9s',
-    delay: '0s',
-  },
-  {
-    name: 'black',
-    left: '46.406%',
-    top: '55.278%',
-    width: '12.656%',
-    height: '31.111%',
-    duration: '4.5s',
-    delay: '0.7s',
-  },
-  {
-    name: 'calico',
-    left: '59.375%',
-    top: '58.889%',
-    width: '19.219%',
-    height: '26.667%',
-    duration: '3.5s',
-    delay: '1.3s',
-  },
-  {
-    name: 'tuxedo',
-    left: '81.563%',
-    top: '69.167%',
-    width: '14.844%',
-    height: '15.278%',
-    duration: '2.95s',
-    delay: '0.4s',
-  },
-];
-
 const TWINKLE_STARS = [
   { id: 1, cx: 245, cy: 96, r: 2.2, delay: '0s' },
   { id: 2, cx: 312, cy: 156, r: 1.9, delay: '1.1s' },
@@ -111,8 +71,8 @@ export default function LofiWindowScene() {
 
   return (
     <div className="glass-card overflow-hidden select-none bg-[#32245E]">
-      {/* Pure Ambient Animated Companion Cats Stage (locked 16:9 so breathing layers stay pixel-exact) */}
-      <div className="relative aspect-[16/9] w-full max-w-[calc(min(52dvh,430px)*16/9)] overflow-hidden bg-[#32245E] mx-auto">
+      {/* Clean Edge-to-Edge 16:9 Ambient Companion Cats Stage */}
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#32245E]">
         {/* Base Layer: Moonlit Night Room (Lights Off) */}
         <img
           src={`${import.meta.env.BASE_URL}lofi-cats-dark.webp`}
@@ -129,37 +89,6 @@ export default function LofiWindowScene() {
             lampOn ? 'opacity-100' : 'opacity-0'
           }`}
         />
-
-        {/* Feathered Breathing Layers for the Companion Cats */}
-        {CAT_BREATHE_LAYERS.map((cat) => (
-          <div
-            key={cat.name}
-            className="cat-patch-breathe pointer-events-none absolute"
-            style={{
-              left: cat.left,
-              top: cat.top,
-              width: cat.width,
-              height: cat.height,
-              animationDuration: cat.duration,
-              animationDelay: cat.delay,
-            }}
-          >
-            <img
-              src={`${import.meta.env.BASE_URL}cat-patch-${cat.name}-dark.webp`}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-fill"
-            />
-            <img
-              src={`${import.meta.env.BASE_URL}cat-patch-${cat.name}-lit.webp`}
-              alt=""
-              aria-hidden="true"
-              className={`absolute inset-0 h-full w-full object-fill transition-opacity duration-500 ${
-                lampOn ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          </div>
-        ))}
 
         {/* Borderless Easy-to-Read Comfort Quote Floating in the Night Sky */}
         {moonQuote && (
@@ -268,12 +197,6 @@ export default function LofiWindowScene() {
               ))}
             </g>
           )}
-
-          {/* Center Black Cat Affectionate Slow-Blink Eyelids */}
-          <g fill={lampOn ? '#232031' : '#141322'} style={{ transition: 'fill 0.5s ease' }}>
-            <ellipse cx="634.5" cy="367" rx="17" ry="15" className="cat-eye-lid" />
-            <ellipse cx="699" cy="366.7" rx="17" ry="15" className="cat-eye-lid" />
-          </g>
 
           {/* Sleeping Ginger Cat Floating "z Z" */}
           <g fontFamily="Prompt, sans-serif" fontWeight="600" fill="#E0D7FF">
