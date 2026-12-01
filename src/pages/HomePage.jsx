@@ -75,9 +75,11 @@ export default function HomePage() {
               type="button"
               onClick={clearModerationNotice}
               aria-label="ปิดข้อความแจ้งเตือน"
-              className="rounded-full p-1 text-[#DCD2F5] hover:text-[#FAF7FF] cursor-pointer"
+              className="group inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-[#DCD2F5] transition hover:bg-white/16 hover:text-[#FAF7FF] cursor-pointer"
             >
-              <Icon icon="solar:close-circle-bold-duotone" className="h-3.5 w-3.5" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
           </div>
         )}

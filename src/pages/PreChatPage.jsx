@@ -209,7 +209,9 @@ export default function PreChatPage() {
                   onClick={handleCancelQueue}
                   className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/15 px-5 py-2.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#F2B5D4]/30 cursor-pointer"
                 >
-                  <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-4 w-4 text-[#F2B5D4] shrink-0" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                   <span>ยกเลิกคิว</span>
                 </button>
               )}

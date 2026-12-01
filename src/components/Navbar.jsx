@@ -65,15 +65,31 @@ export default function Navbar() {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <AmbientSoundControls />
 
-          {/* Mobile Hamburger (< 768px) */}
+          {/* Mobile Hamburger (< 768px) — sleek animated 3-bar morphing into crisp X */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="เปิดเมนูนำทาง"
+            aria-label={mobileOpen ? 'ปิดเมนูนำทาง' : 'เปิดเมนูนำทาง'}
             aria-expanded={mobileOpen}
-            className="inline-flex md:hidden items-center justify-center rounded-xl border border-white/15 bg-white/5 p-2 text-[#FAF7FF] cursor-pointer"
+            className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-full border border-white/18 bg-white/8 text-[#FAF7FF] transition hover:bg-white/16 cursor-pointer"
           >
-            <Icon icon={mobileOpen ? 'solar:close-circle-bold-duotone' : 'solar:hamburger-menu-bold-duotone'} className="h-5 w-5" />
+            <span className="relative flex h-4 w-4.5 flex-col items-center justify-center">
+              <span
+                className={`absolute h-[2px] w-4.5 rounded-full bg-current transition-all duration-250 ease-out ${
+                  mobileOpen ? 'rotate-45' : '-translate-y-1.5'
+                }`}
+              />
+              <span
+                className={`h-[2px] w-3.5 rounded-full bg-current transition-all duration-200 ease-out ${
+                  mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-90'
+                }`}
+              />
+              <span
+                className={`absolute h-[2px] w-4.5 rounded-full bg-current transition-all duration-250 ease-out ${
+                  mobileOpen ? '-rotate-45' : 'translate-y-1.5'
+                }`}
+              />
+            </span>
           </button>
         </div>
       </div>

@@ -304,7 +304,9 @@ export default function ChatRoomPage() {
               aria-label={isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/55 bg-[#FF8FA3]/18 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#FF8FA3]/32 cursor-pointer"
             >
-              <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5 text-[#FF8FA3] shrink-0" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
               <span className="hidden xs:inline sm:inline">
                 {isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
               </span>
@@ -491,9 +493,11 @@ export default function ChatRoomPage() {
                 type="button"
                 onClick={() => setReportModalOpen(false)}
                 aria-label="ปิดหน้าต่างรายงาน"
-                className="rounded-full p-1.5 text-[#DCD2F5] hover:text-[#FAF7FF] cursor-pointer"
+                className="group inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/18 bg-white/8 text-[#DCD2F5] transition hover:bg-white/16 hover:text-[#FAF7FF] cursor-pointer"
               >
-                <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
             </div>
 

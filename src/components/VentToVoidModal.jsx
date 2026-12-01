@@ -100,9 +100,11 @@ export default function VentToVoidModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่างปล่อยลอยฟ้า"
-            className="shrink-0 rounded-full border border-white/15 bg-white/5 p-2 text-[#DCD2F5] transition hover:bg-white/15 hover:text-[#FAF7FF] cursor-pointer"
+            className="group shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/18 bg-white/8 text-[#DCD2F5] transition hover:bg-white/16 hover:text-[#FAF7FF] cursor-pointer"
           >
-            <Icon icon="solar:close-circle-bold-duotone" className="h-4 w-4" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
