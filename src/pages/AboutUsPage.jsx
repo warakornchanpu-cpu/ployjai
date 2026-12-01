@@ -21,11 +21,11 @@ export default function AboutUsPage() {
           </div>
 
           {/* Official PloiJai Transparent Emblem Showcase */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/12 bg-gradient-to-b from-[#19162B]/80 via-[#47367A]/75 to-[#3D2C5E]/75 px-4 py-6 sm:py-8">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/12 bg-gradient-to-b from-[#2E2256]/80 via-[#47367A]/75 to-[#3D2C5E]/75 px-4 py-8 sm:py-10">
             <img
-              src="/logo-full.png"
-              alt="ปล่อยใจ — พื้นที่ปลอดภัยสำหรับทุกเรื่องที่คุณอยากระบาย"
-              className="max-h-60 sm:max-h-72 w-auto object-contain drop-shadow-[0_12px_28px_rgba(12,9,24,0.55)]"
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="PloiJai — พื้นที่ปลอดภัยสำหรับทุกเรื่องที่คุณอยากระบาย"
+              className="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-[0_0_24px_rgba(244,235,255,0.45)]"
             />
           </div>
 
