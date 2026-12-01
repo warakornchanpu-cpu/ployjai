@@ -30,9 +30,14 @@ function get_pdo(): PDO {
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $cfg['db_host'], $cfg['db_port'], $cfg['db_name']);
         $pdo = new PDO($dsn, $cfg['db_user'], $cfg['db_pass'], $opts);
     } catch (PDOException $e) {
-        // Auto-create ploijai_db and tables only when DB is missing (never run DDL on normal requests)
+        // Auto-create database and tables only when DB is missing (never run DDL on normal requests)
         if ((int)$e->getCode() === 1049 || str_contains($e->getMessage(), 'Unknown database')) {
             $bootstrap = new PDO($dsnNoDb, $cfg['db_user'], $cfg['db_pass'], $opts);
+            $safeDb = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$cfg['db_name']);
+            if ($safeDb !== '') {
+                $bootstrap->exec("CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $bootstrap->exec("USE `{$safeDb}`");
+            }
             $schema = file_get_contents(__DIR__ . '/schema.sql');
             if ($schema !== false) {
                 $bootstrap->exec($schema);

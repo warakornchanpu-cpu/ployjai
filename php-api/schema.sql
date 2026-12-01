@@ -1,11 +1,6 @@
--- PloiJai (ปล่อยใจ) MySQL Schema for XAMPP / phpMyAdmin (Zero-Login Anonymous Mode)
+-- PloiJai (ปล่อยใจ) MySQL Schema (Zero-Login Anonymous Mode)
 -- Charset: utf8mb4 for full Thai language & Emoji support
-
-CREATE DATABASE IF NOT EXISTS `ploijai_db`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `ploijai_db`;
+-- Compatible with DirectAdmin / cPanel / phpMyAdmin Import into any existing database.
 
 CREATE TABLE IF NOT EXISTS `match_queue` (
   `client_id` VARCHAR(64) NOT NULL PRIMARY KEY,
