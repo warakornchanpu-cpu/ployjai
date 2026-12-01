@@ -284,7 +284,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
           {session.messages.map((msg) => {
             if (msg.sender === 'system') {
               return (
-                <div key={msg.id} className="my-0.5 flex justify-center">
+                <div key={msg.id} className="chat-msg-enter my-0.5 flex justify-center">
                   <div className="max-w-full rounded-2xl sm:rounded-full border border-white/12 bg-[#2E2256]/70 px-3.5 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5] backdrop-blur-md">
                     {msg.text}
                   </div>
@@ -294,7 +294,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
 
             if (msg.sender === 'empathy') {
               return (
-                <div key={msg.id} className="my-0.5 flex justify-center">
+                <div key={msg.id} className="chat-msg-enter my-0.5 flex justify-center">
                   <div className="max-w-full rounded-2xl sm:rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/18 px-3.5 py-1.5 text-center text-[11px] sm:text-xs font-medium text-[#FAF7FF] shadow-[0_0_18px_rgba(242,181,212,0.22)]">
                     ✦ {msg.text} · {msg.timestamp}
                   </div>
@@ -306,7 +306,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
             return (
               <div
                 key={msg.id}
-                className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+                className={`chat-msg-enter flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
               >
                 <div
                   className={`max-w-[88%] sm:max-w-[74%] lg:max-w-[64%] rounded-[20px] px-4 py-2.5 sm:py-3 text-sm leading-relaxed shadow-md ${
@@ -414,14 +414,14 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setReportModalOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
+          className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
         >
           <form
             onSubmit={handleReportSubmit}
-            className="glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-4"
+            className="modal-card-enter glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -504,12 +504,12 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setConfirmExitOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
+          className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-labelledby="exit-modal-title"
         >
-          <div className="glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
+          <div className="modal-card-enter glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF8FA3]/20 text-[#FF8FA3]">
                 <Icon icon="solar:danger-triangle-bold-duotone" className="h-6 w-6" />

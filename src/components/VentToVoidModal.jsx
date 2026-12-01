@@ -44,12 +44,12 @@ export default function VentToVoidModal({ isOpen, onClose }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-3 sm:p-4 backdrop-blur-md"
+      className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#1E153B]/80 p-3 sm:p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="void-modal-title"
     >
-      <div className="glass-card relative max-h-[92dvh] w-full max-w-xl overflow-y-auto p-4 sm:p-7">
+      <div className="modal-card-enter glass-card relative max-h-[92dvh] w-full max-w-xl overflow-y-auto p-4 sm:p-7">
         {/* Starry Sky Stage */}
         <div className="relative mb-4 h-36 sm:h-48 max-h-[34dvh] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#131024] via-[#221C3D] to-[#342652] p-3 sm:p-4">
           <div className="pointer-events-none absolute inset-0 opacity-75">
