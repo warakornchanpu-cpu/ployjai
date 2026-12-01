@@ -42,17 +42,25 @@ export default function Navbar() {
               to={item.to}
               end={item.end}
               viewTransition
-              onMouseEnter={() => preloadRoute(item.to)}
-              onFocus={() => preloadRoute(item.to)}
               className={({ isActive }) =>
-                `rounded-full px-2.5 lg:px-3.5 py-1.5 text-xs lg:text-sm whitespace-nowrap transition-all duration-200 ${
+                `relative rounded-full px-3 lg:px-4 py-1.5 text-xs lg:text-sm whitespace-nowrap transition-colors duration-200 ${
                   isActive
-                    ? 'bg-white/16 font-medium text-[#FAF7FF] shadow-[0_0_16px_rgba(214,194,255,0.28)]'
-                    : 'text-[#DCD2F5] hover:bg-white/8 hover:text-[#FAF7FF]'
+                    ? 'font-medium text-[#FAF7FF]'
+                    : 'text-[#DCD2F5] hover:bg-white/6 hover:text-[#FAF7FF]'
                 }`
               }
             >
-              {item.label}
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="vt-nav-pill pointer-events-none absolute inset-0 rounded-full bg-white/16 shadow-[0_0_16px_rgba(214,194,255,0.3)]"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
