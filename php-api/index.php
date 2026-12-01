@@ -297,7 +297,7 @@ try {
                 ]);
 
                 $moodSuffix = $v['mood'] ? (' · ความรู้สึกของผู้ระบาย: #' . $v['mood']) : '';
-                $greeting = sprintf('จับคู่สำเร็จแล้ว · เริ่มต้นบทสนทนาในพื้นที่ปลอดภัยได้เลยครับ%s', $moodSuffix);
+                $greeting = sprintf('จับคู่สำเร็จแล้ว · เริ่มต้นบทสนทนาในพื้นที่ปลอดภัยได้เลย%s', $moodSuffix);
                 $pdo->prepare(
                     "INSERT INTO chat_messages (room_id, sender_client_id, kind, text, time_str) VALUES (?, NULL, 'system', ?, ?)"
                 )->execute([$roomId, $greeting, thai_time_now()]);
