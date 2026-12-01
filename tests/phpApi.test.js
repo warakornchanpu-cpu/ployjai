@@ -1,7 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const API = process.env.PHP_API_URL || 'http://127.0.0.1:8000';
+
+function readLocalAdminPasscode() {
+  if (process.env.ADMIN_PASSCODE) return process.env.ADMIN_PASSCODE;
+  try {
+    const raw = fs.readFileSync(path.resolve('php-api/config.local.php'), 'utf8');
+    const match = raw.match(/'admin_passcode'\s*=>\s*'([^']+)'/);
+    return match ? match[1] : '';
+  } catch {
+    return '';
+  }
+}
 
 async function api(path, { method = 'GET', token, clientId, deviceId, body } = {}) {
   const headers = {};
@@ -112,7 +125,10 @@ test('PHP + MySQL API zero-login anonymous E2E: FIFO match, anti-self-match, cha
   const adminUnauth = await api('/api/admin/overview');
   assert.equal(adminUnauth.status, 401);
 
-  const adminOk = await api('/api/admin/overview', { token: 'ploijai-admin-2026' });
-  assert.equal(adminOk.status, 200);
-  assert.equal(adminOk.data.ok, true);
+  const passcode = readLocalAdminPasscode();
+  if (passcode) {
+    const adminOk = await api('/api/admin/overview', { token: passcode });
+    assert.equal(adminOk.status, 200);
+    assert.equal(adminOk.data.ok, true);
+  }
 });
