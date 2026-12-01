@@ -10,9 +10,9 @@ const EMPATHY_ICON_IDS = {
   cocoa: 'solar:cup-hot-bold-duotone',
 };
 
-export default function ChatRoomPage({ routeRole = 'venter' }) {
+export default function ChatRoomPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, authLoading, chat } = useApp();
+  const { chat } = useApp();
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
@@ -67,17 +67,7 @@ export default function ChatRoomPage({ routeRole = 'venter' }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [reportModalOpen, confirmExitOpen]);
 
-  if (!authLoading && !isAuthenticated) {
-    return (
-      <Navigate
-        to="/auth"
-        state={{ from: routeRole === 'listener' ? '/vchat' : '/chat' }}
-        replace
-      />
-    );
-  }
-
-  if (authLoading || !rejoinChecked) {
+  if (!rejoinChecked) {
     return (
       <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="text-sm text-[#DCD2F5]">

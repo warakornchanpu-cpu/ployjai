@@ -6,7 +6,7 @@ import AmbientSoundControls from '../components/AmbientSoundControls';
 
 export default function PreChatPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, authLoading, logout, chat } = useApp();
+  const { chat } = useApp();
 
   const {
     selectedRole,
@@ -27,10 +27,6 @@ export default function PreChatPage() {
   const hasActiveRoom = Boolean(session && !session.closedPermanently && !session.partnerLeft);
   const isBanned = moderationNotice?.type === 'banned';
   const isQueuing = queueState === 'queuing';
-
-  if (!authLoading && !isAuthenticated) {
-    return <Navigate to="/auth" state={{ from: '/prechat' }} replace />;
-  }
 
   if (hasActiveRoom) {
     return <Navigate to={session.myRole === 'listener' ? '/vchat' : '/chat'} replace />;
@@ -75,14 +71,15 @@ export default function PreChatPage() {
           <div className="flex shrink-0 items-center gap-2">
             <AmbientSoundControls compact />
 
-            <button
-              type="button"
-              onClick={logout}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/45 bg-[#FF8FA3]/14 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-[#FF8FA3]/26 cursor-pointer"
+            <Link
+              to="/"
+              viewTransition
+              onClick={() => cancelQueue()}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/6 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] transition hover:bg-white/12"
             >
-              <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#FF8FA3]" />
-              <span>ออกจากระบบ</span>
-            </button>
+              <Icon icon="solar:home-2-bold-duotone" className="h-4 w-4 text-[#D6C2FF]" />
+              <span>หน้าแรก</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -234,6 +231,15 @@ export default function PreChatPage() {
                 <span>เสียงเตือนจับคู่: {soundAlertEnabled ? 'เปิด' : 'ปิด'}</span>
               </button>
             </div>
+
+            {/* Compact Mental Health Safety Notice */}
+            <p className="border-t border-white/10 pt-3.5 text-[11px] leading-relaxed text-[#DCD2F5]/85">
+              พื้นที่รับฟังระหว่างผู้ใช้งานทั่วไป ไม่ใช่บริการทางการแพทย์ · หากต้องการความช่วยเหลือเร่งด่วน โทร{' '}
+              <a href="tel:1323" className="font-semibold text-[#D6C2FF] underline">
+                สายด่วนสุขภาพจิต 1323
+              </a>{' '}
+              (24 ชม.)
+            </p>
           </div>
         )}
       </main>

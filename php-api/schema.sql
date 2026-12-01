@@ -1,4 +1,4 @@
--- PloiJai (ปล่อยใจ) MySQL Schema for XAMPP / phpMyAdmin
+-- PloiJai (ปล่อยใจ) MySQL Schema for XAMPP / phpMyAdmin (Zero-Login Anonymous Mode)
 -- Charset: utf8mb4 for full Thai language & Emoji support
 
 CREATE DATABASE IF NOT EXISTS `ploijai_db`
@@ -6,22 +6,6 @@ CREATE DATABASE IF NOT EXISTS `ploijai_db`
   COLLATE utf8mb4_unicode_ci;
 
 USE `ploijai_db`;
-
-CREATE TABLE IF NOT EXISTS `users` (
-  `id` VARCHAR(64) NOT NULL PRIMARY KEY,
-  `email` VARCHAR(191) NOT NULL UNIQUE,
-  `password_hash` VARCHAR(255) NOT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `auth_sessions` (
-  `token` CHAR(64) NOT NULL PRIMARY KEY,
-  `user_id` VARCHAR(64) NOT NULL,
-  `expires_at` DATETIME NOT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX `idx_auth_sessions_user` (`user_id`),
-  CONSTRAINT `fk_auth_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `match_queue` (
   `client_id` VARCHAR(64) NOT NULL PRIMARY KEY,

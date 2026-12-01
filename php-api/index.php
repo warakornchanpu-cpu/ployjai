@@ -49,7 +49,7 @@ $allowedOrigins = array_map('trim', explode(',', $cfg['allowed_origins']));
 if ($origin && in_array($origin, $allowedOrigins, true)) {
     header("Access-Control-Allow-Origin: {$origin}");
     header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Client-Id');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Client-Id, X-Device-Id');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
@@ -63,23 +63,16 @@ $rawPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $apiPos = strpos($rawPath, '/api/');
 $path = $apiPos !== false ? substr($rawPath, $apiPos) : $rawPath;
 
-function resolve_auth_user(PDO $pdo): ?array {
-    $token = get_bearer_token();
-    if (!$token || strlen($token) !== 64) {
-        return null;
-    }
-    $stmt = $pdo->prepare(
-        'SELECT u.id, u.email FROM auth_sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > NOW() LIMIT 1'
-    );
-    $stmt->execute([$token]);
-    $row = $stmt->fetch();
-    return $row ?: null;
-}
-
 function get_client_id(): string {
     $raw = (string)($_SERVER['HTTP_X_CLIENT_ID'] ?? $_GET['clientId'] ?? '');
     $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', substr($raw, 0, 64));
     return $clean ?: ('tab_' . bin2hex(random_bytes(8)));
+}
+
+function get_anonymous_user_id(string $fallbackClientId): string {
+    $raw = (string)($_SERVER['HTTP_X_DEVICE_ID'] ?? '');
+    $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', substr($raw, 0, 64));
+    return $clean ?: $fallbackClientId;
 }
 
 function is_banned(PDO $pdo, string $id): bool {
@@ -198,85 +191,11 @@ try {
         send_json(200, [
             'status' => 'ok',
             'service' => 'ploijai-php-mysql',
-            'authMode' => 'php-mysql-session',
+            'authMode' => 'anonymous',
             'persistence' => 'mysql',
             'activeRooms' => $activeRooms,
             'queues' => $counts,
         ]);
-    }
-
-    // --- Auth: Register (MySQL) ---
-    if ($method === 'POST' && $path === '/api/auth/register') {
-        $body = read_json_body();
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $password = (string)($body['password'] ?? '');
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
-            send_json(400, ['ok' => false, 'error' => 'INVALID_EMAIL']);
-        }
-        if (strlen($password) < 6 || strlen($password) > 128) {
-            send_json(400, ['ok' => false, 'error' => 'WEAK_PASSWORD']);
-        }
-
-        $exists = $pdo->prepare('SELECT 1 FROM users WHERE email = ? LIMIT 1');
-        $exists->execute([$email]);
-        if ($exists->fetchColumn()) {
-            send_json(409, ['ok' => false, 'error' => 'EMAIL_EXISTS']);
-        }
-
-        $uid = 'usr_' . bin2hex(random_bytes(12));
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $pdo->prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)')->execute([$uid, $email, $hash]);
-
-        $token = bin2hex(random_bytes(32));
-        $pdo->prepare('INSERT INTO auth_sessions (token, user_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))')
-            ->execute([$token, $uid]);
-
-        send_json(201, [
-            'ok' => true,
-            'user' => ['uid' => $uid, 'provider' => 'mysql', 'mode' => 'php-mysql', 'token' => $token],
-        ], true);
-    }
-
-    // --- Auth: Login (MySQL) ---
-    if ($method === 'POST' && $path === '/api/auth/login') {
-        $body = read_json_body();
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $password = (string)($body['password'] ?? '');
-
-        $stmt = $pdo->prepare('SELECT id, password_hash FROM users WHERE email = ? LIMIT 1');
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
-
-        if (!$user || !password_verify($password, $user['password_hash'])) {
-            send_json(401, ['ok' => false, 'error' => 'INVALID_CREDENTIALS'], true);
-        }
-
-        $token = bin2hex(random_bytes(32));
-        $pdo->prepare('INSERT INTO auth_sessions (token, user_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))')
-            ->execute([$token, $user['id']]);
-
-        send_json(200, [
-            'ok' => true,
-            'user' => ['uid' => $user['id'], 'provider' => 'mysql', 'mode' => 'php-mysql', 'token' => $token],
-        ], true);
-    }
-
-    // --- Auth: Session Check & Logout ---
-    if ($method === 'GET' && $path === '/api/auth/me') {
-        $u = resolve_auth_user($pdo);
-        if (!$u) {
-            send_json(401, ['ok' => false, 'error' => 'UNAUTHENTICATED'], true);
-        }
-        send_json(200, ['ok' => true, 'user' => ['uid' => $u['id'], 'provider' => 'mysql', 'mode' => 'php-mysql']], true);
-    }
-
-    if ($method === 'POST' && $path === '/api/auth/logout') {
-        $token = get_bearer_token();
-        if ($token) {
-            $pdo->prepare('DELETE FROM auth_sessions WHERE token = ?')->execute([$token]);
-        }
-        send_json(200, ['ok' => true]);
     }
 
     // --- Queue Counts (Public for HomePage badges) ---
@@ -286,9 +205,8 @@ try {
 
     // --- Queue Join (FIFO Transactional Matchmaking) ---
     if ($method === 'POST' && $path === '/api/queue/join') {
-        $user = resolve_auth_user($pdo);
         $clientId = get_client_id();
-        $userId = $user ? $user['id'] : $clientId;
+        $userId = get_anonymous_user_id($clientId);
 
         if (is_banned($pdo, $userId) || is_banned($pdo, $clientId)) {
             send_json(403, ['ok' => false, 'error' => 'BANNED']);
@@ -390,9 +308,8 @@ try {
 
     // --- Unified HTTP Polling Endpoint (Queue Heartbeat + Match Discovery + Live Chat Sync) ---
     if ($method === 'GET' && $path === '/api/poll') {
-        $user = resolve_auth_user($pdo);
         $clientId = get_client_id();
-        $userId = $user ? $user['id'] : $clientId;
+        $userId = get_anonymous_user_id($clientId);
         $roomIdParam = trim((string)($_GET['roomId'] ?? ''));
         $afterId = max(0, (int)($_GET['afterId'] ?? 0));
 

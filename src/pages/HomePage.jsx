@@ -16,7 +16,7 @@ const MOOD_TAGS = [
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { isAuthenticated, chat } = useApp();
+  const { chat } = useApp();
   const [voidModalOpen, setVoidModalOpen] = useState(false);
 
   const {
@@ -37,11 +37,7 @@ export default function HomePage() {
       navigate(session.myRole === 'listener' ? '/vchat' : '/chat', { viewTransition: true });
       return;
     }
-    if (isAuthenticated) {
-      navigate('/prechat', { viewTransition: true });
-    } else {
-      navigate('/auth', { viewTransition: true, state: { from: '/prechat' } });
-    }
+    navigate('/prechat', { viewTransition: true });
   };
 
   const toggleMood = (tag) => {
@@ -222,8 +218,6 @@ export default function HomePage() {
               <div className="space-y-2.5 pt-0.5">
                 <button
                   type="button"
-                  onMouseEnter={() => preloadRoute(isAuthenticated ? '/prechat' : '/auth')}
-                  onFocus={() => preloadRoute(isAuthenticated ? '/prechat' : '/auth')}
                   onClick={handleStartChat}
                   className="btn-mint w-full flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base cursor-pointer"
                 >
@@ -250,7 +244,7 @@ export default function HomePage() {
               {/* Trust Footnote */}
               <div className="flex items-center justify-center gap-2 border-t border-[#C8B6FF]/12 pt-3.5 text-[11px] sm:text-xs text-[#DCD2F5] text-center">
                 <Icon icon="solar:shield-check-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
-                <span>ไม่เปิดเผยอีเมล · ปิดห้องแล้วข้อความหายถาวร</span>
+                <span>ไม่ต้องสมัครสมาชิก · ปกปิดตัวตน 100% · ปิดห้องแล้วข้อความหายถาวร</span>
               </div>
             </div>
           </div>

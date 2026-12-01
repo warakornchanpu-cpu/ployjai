@@ -3,6 +3,7 @@ import { EMPATHY_ACTIONS } from '../services/chatEngine';
 import { soundEngine } from '../services/soundEngine';
 
 const TAB_CLIENT_ID_KEY = 'ploijai_tab_client_id';
+const DEVICE_ID_KEY = 'ploijai_device_id';
 const ACTIVE_ROOM_KEY = 'ploijai_active_room_id';
 const API_BASE = (
   import.meta.env.VITE_API_BASE ||
@@ -29,6 +30,22 @@ function getOrCreateTabClientId() {
     return id;
   } catch {
     return `tab_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+function getOrCreateDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? `anon_${crypto.randomUUID()}`
+          : `anon_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return getOrCreateTabClientId();
   }
 }
 
@@ -62,7 +79,7 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   const [moderationNotice, setModerationNotice] = useState(null);
 
   const clientIdRef = useRef(getOrCreateTabClientId());
-  const idTokenRef = useRef(idToken);
+  const deviceIdRef = useRef(getOrCreateDeviceId());
   const glowTimerRef = useRef(null);
   const typingStopTimerRef = useRef(null);
   const soundEnabledRef = useRef(soundAlertEnabled);
@@ -71,10 +88,6 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   const activeRoomIdRef = useRef(getSavedRoomId());
   const queueStateRef = useRef(queueState);
   const sessionRef = useRef(session);
-
-  useEffect(() => {
-    idTokenRef.current = idToken;
-  }, [idToken]);
 
   useEffect(() => {
     soundEnabledRef.current = soundAlertEnabled;
@@ -95,10 +108,8 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   const apiFetch = useCallback(async (endpoint, { method = 'GET', body } = {}) => {
     const headers = {
       'X-Client-Id': clientIdRef.current,
+      'X-Device-Id': deviceIdRef.current,
     };
-    if (idTokenRef.current) {
-      headers.Authorization = `Bearer ${idTokenRef.current}`;
-    }
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }

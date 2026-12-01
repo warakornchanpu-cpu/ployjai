@@ -42,7 +42,7 @@ function get_pdo(): PDO {
     }
 
     // Ensure tables exist even if user created an empty database manually in phpMyAdmin
-    $check = $pdo->query("SHOW TABLES LIKE 'users'")->fetchColumn();
+    $check = $pdo->query("SHOW TABLES LIKE 'match_queue'")->fetchColumn();
     if (!$check) {
         $schema = file_get_contents(__DIR__ . '/schema.sql');
         if ($schema !== false) {

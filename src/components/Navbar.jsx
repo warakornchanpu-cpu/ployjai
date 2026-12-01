@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Icon } from '@iconify/react';
-import { useApp } from '../context/AppContext';
-import { preloadRoute } from '../App';
 import AmbientSoundControls from './AmbientSoundControls';
 
 const NAV_ITEMS = [
@@ -13,8 +11,6 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar() {
-  const { isAuthenticated, logout } = useApp();
-  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -65,32 +61,9 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Right Controls: Ambient Sound Mixer + Auth Button */}
+        {/* Right Controls: Ambient Sound Mixer + Mobile Hamburger */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <AmbientSoundControls />
-
-          {/* Auth Action */}
-          {isAuthenticated ? (
-            <button
-              type="button"
-              onClick={logout}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/40 bg-[#F2B5D4]/15 px-3 lg:px-4 py-1.5 text-xs lg:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#F2B5D4]/28 cursor-pointer"
-            >
-              <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
-              <span>ออกจากระบบ</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onMouseEnter={() => preloadRoute('/auth')}
-              onFocus={() => preloadRoute('/auth')}
-              onClick={() => navigate('/auth', { viewTransition: true })}
-              className="hidden sm:inline-flex items-center gap-1.5 btn-mint px-3.5 lg:px-4 py-1.5 text-xs lg:text-sm whitespace-nowrap cursor-pointer"
-            >
-              <Icon icon="solar:login-2-bold-duotone" className="h-4 w-4 shrink-0" />
-              <span>เข้าสู่ระบบ</span>
-            </button>
-          )}
 
           {/* Mobile Hamburger (< 768px) */}
           <button
@@ -114,6 +87,7 @@ export default function Navbar() {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                viewTransition
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `rounded-xl px-3.5 py-2.5 text-sm transition ${
@@ -126,34 +100,6 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-
-            <div className="mt-2 pt-2 border-t border-white/10 sm:hidden">
-              {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    logout();
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#F2B5D4]/40 bg-[#F2B5D4]/15 px-4 py-2.5 text-sm font-medium text-[#FAF7FF]"
-                >
-                  <Icon icon="solar:logout-2-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
-                  <span>ออกจากระบบ</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    navigate('/auth');
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-2 btn-mint px-4 py-2.5 text-sm"
-                >
-                  <Icon icon="solar:login-2-bold-duotone" className="h-4 w-4" />
-                  <span>เข้าสู่ระบบ</span>
-                </button>
-              )}
-            </div>
           </nav>
         </div>
       )}

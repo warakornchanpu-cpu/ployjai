@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import HomePage from './pages/HomePage';
-import AuthPage from './pages/AuthPage';
 import PreChatPage from './pages/PreChatPage';
 import ChatRoomPage from './pages/ChatRoomPage';
 import FaqPage from './pages/FaqPage';
@@ -29,7 +28,7 @@ function AnimatedRoutes() {
     <div key={location.pathname} className={HAS_VIEW_TRANSITIONS ? 'flex flex-1 flex-col' : 'page-enter'}>
       <Routes location={location}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/auth" element={<Navigate to="/prechat" replace />} />
         <Route path="/prechat" element={<PreChatPage />} />
         <Route path="/chat" element={<ChatRoomPage routeRole="venter" />} />
         <Route path="/vchat" element={<ChatRoomPage routeRole="listener" />} />
