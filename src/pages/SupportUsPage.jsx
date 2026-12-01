@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
-const ACCOUNT_NUMBER = '859-4-02351-8';
+const ACCOUNT_NUMBER = '186-8-75549-7';
 
 export default function SupportUsPage() {
   const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'failed'
@@ -40,11 +40,11 @@ export default function SupportUsPage() {
             {/* Bank Info */}
             <div className="space-y-4 md:col-span-7">
               <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-[#2E2256]/65 px-4 py-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4E2A84] text-xs font-bold text-white">
-                  SCB
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#138F2D] text-[11px] font-bold text-white shadow-sm">
+                  K+
                 </span>
                 <div>
-                  <div className="text-xs text-[#DCD2F5]">ธนาคารไทยพาณิชย์ (Siam Commercial Bank)</div>
+                  <div className="text-xs text-[#DCD2F5]">ธนาคารกสิกรไทย (Kasikornbank)</div>
                   <div className="text-sm font-semibold text-[#FAF7FF]">ประเภทออมทรัพย์</div>
                 </div>
               </div>
@@ -78,16 +78,19 @@ export default function SupportUsPage() {
               <div className="space-y-0.5 pt-1">
                 <div className="text-xs text-[#DCD2F5]">ชื่อบัญชี</div>
                 <div className="text-base font-medium text-[#FAF7FF]">
-                  โครงการปล่อยใจ (PloiJai Community Care)
+                  นาย วรากร จันทร์ภู่
                 </div>
               </div>
             </div>
 
-            {/* PromptPay QR Placeholder */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/12 bg-[#2E2256]/70 p-5 text-center md:col-span-5">
-              <div className="mb-3 flex h-36 w-36 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6C2FF]/45 bg-[#47367A]/60 p-3 text-[#D6C2FF]">
-                <Icon icon="solar:qr-code-bold-duotone" className="h-16 w-16" />
-                <span className="mt-2 text-[11px] text-[#DCD2F5]">PromptPay QR Placeholder</span>
+            {/* Real PromptPay QR Image */}
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/15 bg-[#2E2256]/70 p-4 text-center md:col-span-5">
+              <div className="mb-3 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_10px_28px_rgba(18,12,42,0.45)]">
+                <img
+                  src={`${import.meta.env.BASE_URL}promptpay-qr.jpg`}
+                  alt="PromptPay QR ธนาคารกสิกรไทย นาย วรากร จันทร์ภู่"
+                  className="w-48 sm:w-52 h-auto rounded-xl object-contain"
+                />
               </div>
               <span className="text-xs text-[#DCD2F5]">สแกนผ่านแอปธนาคารได้ทุกธนาคาร</span>
             </div>
