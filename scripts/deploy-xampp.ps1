@@ -7,6 +7,7 @@ $env:VITE_BASE = '/ploijai/'
 npm run build
 
 New-Item -ItemType Directory -Force -Path $target | Out-Null
+Remove-Item -Path (Join-Path $target 'assets'), (Join-Path $target 'cat-patch-*.webp'), (Join-Path $target 'logo-full.png') -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item -Path (Join-Path $projectRoot 'dist\*') -Destination $target -Recurse -Force
 Copy-Item -Path (Join-Path $projectRoot 'php-api') -Destination $target -Recurse -Force
 
