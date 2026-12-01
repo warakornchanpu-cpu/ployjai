@@ -10,6 +10,25 @@ const EMPATHY_ICON_IDS = {
   cocoa: 'solar:cup-hot-bold-duotone',
 };
 
+const ICEBREAKER_PROMPTS = {
+  listener: [
+    'สวัสดีนะ วันนี้เป็นยังไงบ้าง เหนื่อยมากไหม ค่อยๆ เล่าได้เลยนะ เราอยู่ฟังตรงนี้ครับ',
+    'คืนนี้มีเรื่องอะไรที่ค้างคาใจอยู่ไหม อยากระบายเรื่องไหนก่อนเริ่มได้เลยนะ',
+    'ไม่ต้องรีบเรียบเรียงคำพูดก็ได้นะ อยากพิมพ์อะไรออกมาก่อนก็ได้เลย เราไม่ตัดสินครับ',
+    'วันนี้มีเรื่องไหนที่ทำให้รู้สึกหนักใจเป็นพิเศษหรือเปล่า เล่าให้ฟังได้นะ',
+    'สวัสดีครับ แวะมาพักหายใจด้วยกันก่อนนะ พร้อมเล่าเมื่อไรพิมพ์มาได้เลย',
+    'ถ้าให้คะแนนความเหนื่อยวันนี้เต็ม 10 ตอนนี้อยู่ที่เท่าไรแล้วนะ',
+  ],
+  venter: [
+    'สวัสดีครับ วันนี้เหนื่อยมากเลย ไม่รู้จะเริ่มเล่าจากตรงไหนดี',
+    'ขออนุญาตระบายหน่อยนะครับ ช่วงนี้รู้สึกหนักใจอยู่หลายเรื่องเลย',
+    'สวัสดีนะ ขอบคุณที่มารับฟังกันในคืนนี้นะครับ',
+    'วันนี้เจอเรื่องที่ทำให้รู้สึกไม่สบายใจนิดหน่อย ขอเล่าให้ฟังได้ไหมครับ',
+    'ช่วงนี้รู้สึกเหงาๆ บอกไม่ถูก แค่อยากมีใครสักคนคุยเป็นเพื่อนคืนนี้',
+    'ไม่รู้จะทักยังไงดี แต่อยากขอบคุณล่วงหน้านะครับที่อยู่รับฟังตรงนี้',
+  ],
+};
+
 export default function ChatRoomPage() {
   const navigate = useNavigate();
   const { chat } = useApp();
@@ -127,6 +146,21 @@ export default function ChatRoomPage() {
       e.preventDefault();
       handleSubmit();
     }
+  };
+
+  const handlePickIcebreaker = () => {
+    const pool = ICEBREAKER_PROMPTS[session.myRole === 'listener' ? 'listener' : 'venter'];
+    const candidates = pool.filter((p) => p !== draft);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    setDraft(chosen);
+    notifyTyping(true);
+    requestAnimationFrame(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.style.height = 'auto';
+        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 128)}px`;
+      }
+    });
   };
 
   const handleConfirmClose = () => {
@@ -374,6 +408,16 @@ export default function ChatRoomPage() {
                     </button>
                   );
                 })}
+
+                <button
+                  type="button"
+                  onClick={handlePickIcebreaker}
+                  title="สุ่มประโยคทักทายหรือคำถามเริ่มต้นให้เติมลงกล่องพิมพ์"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/45 bg-[#D6C2FF]/14 px-3 py-1 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#D6C2FF]/26 cursor-pointer"
+                >
+                  <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+                  <span>สุ่มคำทักทาย</span>
+                </button>
               </div>
 
               <form onSubmit={handleSubmit} className="flex items-end gap-2">
