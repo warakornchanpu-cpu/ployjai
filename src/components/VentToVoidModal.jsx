@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { soundEngine } from '../services/soundEngine';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export default function VentToVoidModal({ isOpen, onClose }) {
   const [text, setText] = useState('');
   const [floatingItems, setFloatingItems] = useState([]);
   const [releasedCount, setReleasedCount] = useState(0);
+  const dialogRef = useRef(null);
+
+  useFocusTrap(isOpen, dialogRef);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -49,7 +53,7 @@ export default function VentToVoidModal({ isOpen, onClose }) {
       aria-modal="true"
       aria-labelledby="void-modal-title"
     >
-      <div className="modal-card-enter glass-card relative max-h-[92dvh] w-full max-w-xl overflow-y-auto p-4 sm:p-7">
+      <div ref={dialogRef} className="modal-card-enter glass-card relative max-h-[92dvh] w-full max-w-xl overflow-y-auto p-4 sm:p-7">
         {/* Starry Sky Stage */}
         <div className="relative mb-4 h-36 sm:h-48 max-h-[34dvh] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#131024] via-[#221C3D] to-[#342652] p-3 sm:p-4">
           <div className="pointer-events-none absolute inset-0 opacity-75">

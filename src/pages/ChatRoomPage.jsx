@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react';
 import { useApp } from '../context/AppContext';
 import AmbientSoundControls from '../components/AmbientSoundControls';
 import VentToVoidModal from '../components/VentToVoidModal';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const EMPATHY_ICON_IDS = {
   hug: 'solar:heart-bold-duotone',
@@ -48,6 +49,11 @@ export default function ChatRoomPage() {
   const scrollContainerRef = useRef(null);
   const isNearBottomRef = useRef(true);
   const textareaRef = useRef(null);
+  const reportModalRef = useRef(null);
+  const exitModalRef = useRef(null);
+
+  useFocusTrap(reportModalOpen, reportModalRef);
+  useFocusTrap(confirmExitOpen, exitModalRef);
 
   const {
     session,
@@ -582,6 +588,7 @@ export default function ChatRoomPage() {
           aria-labelledby="report-modal-title"
         >
           <form
+            ref={reportModalRef}
             onSubmit={handleReportSubmit}
             className="modal-card-enter glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-4"
           >
@@ -673,7 +680,7 @@ export default function ChatRoomPage() {
           aria-modal="true"
           aria-labelledby="exit-modal-title"
         >
-          <div className="modal-card-enter glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
+          <div ref={exitModalRef} className="modal-card-enter glass-card max-h-[90dvh] w-full max-w-md overflow-y-auto p-5 sm:p-7 space-y-5">
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FF8FA3]/20 text-[#FF8FA3]">
                 <Icon icon="solar:danger-triangle-bold-duotone" className="h-6 w-6" />
