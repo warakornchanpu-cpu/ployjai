@@ -116,7 +116,7 @@ export default function PreChatPage() {
                     : 'text-[#DCD2F5] hover:text-[#FAF7FF]'
                 }`}
               >
-                <Icon icon="solar:feather-bold-duotone" className="h-4 w-4" />
+                <Icon icon="solar:user-speak-rounded-bold-duotone" className="h-4 w-4" />
                 <span>ผู้ระบาย ({queueCounts.venters})</span>
               </button>
 
@@ -147,7 +147,7 @@ export default function PreChatPage() {
                   <Icon icon="solar:refresh-bold-duotone" className="h-7 w-7 sm:h-8 sm:w-8 animate-spin" />
                 ) : (
                   <Icon
-                    icon={selectedRole === 'listener' ? 'solar:headphones-round-sound-bold-duotone' : 'solar:feather-bold-duotone'}
+                    icon={selectedRole === 'listener' ? 'solar:headphones-round-sound-bold-duotone' : 'solar:user-speak-rounded-bold-duotone'}
                     className={`h-7 w-7 sm:h-8 sm:w-8 ${
                       selectedRole === 'listener' ? 'text-[#F2B5D4]' : 'text-[#D6C2FF]'
                     }`}

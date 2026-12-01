@@ -125,7 +125,7 @@ export default function HomePage() {
                   }`}
                 >
                   <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D6C2FF]/20 text-[#D6C2FF]">
-                    <Icon icon="solar:feather-bold-duotone" className="h-5 w-5" />
+                    <Icon icon="solar:user-speak-rounded-bold-duotone" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
