@@ -260,50 +260,6 @@
   }
 }
 
-@keyframes shootingStarFly {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(-28deg) scaleX(0.35);
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-165px, 92px) rotate(-28deg) scaleX(1.3);
-  }
-}
-
-@keyframes floatHeartUp {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6);
-  }
-  20% {
-    opacity: 1;
-    transform: translateY(-10px) scale(1.1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-64px) translateX(var(--drift-x, 8px)) scale(0.85);
-  }
-}
-
-@keyframes catPetPulse {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.022, 0.985);
-  }
-  70% {
-    transform: scale(0.995, 1.012);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @keyframes rainStreakFall {
   0% {
     transform: translateY(-20%) translateX(4px);
@@ -402,20 +358,6 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: starTwinkle 3.6s ease-in-out infinite;
-}
-
-.shooting-star {
-  pointer-events: none;
-  animation: shootingStarFly 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.floating-heart {
-  pointer-events: none;
-  animation: floatHeartUp 1.35s ease-out forwards;
-}
-
-.cat-pet-bounce {
-  animation: catPetPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rain-streak {

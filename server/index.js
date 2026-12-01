@@ -94,6 +94,18 @@ function getClientIp(req) {
   return fwd || req.socket?.remoteAddress || 'unknown';
 }
 
+let cachedIndexHtml = null;
+let cachedIndexMtimeMs = 0;
+
+function getIndexHtml(indexHtmlPath) {
+  const mtimeMs = fs.statSync(indexHtmlPath).mtimeMs;
+  if (cachedIndexHtml === null || mtimeMs !== cachedIndexMtimeMs) {
+    cachedIndexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+    cachedIndexMtimeMs = mtimeMs;
+  }
+  return cachedIndexHtml;
+}
+
 function serveStaticOrSpa(req, res) {
   const indexHtmlPath = path.join(DIST_DIR, 'index.html');
   if (!fs.existsSync(indexHtmlPath)) {
@@ -140,7 +152,7 @@ function serveStaticOrSpa(req, res) {
   const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : `localhost:${PORT}`;
   const safePath = parsedUrl.pathname.replace(/[&<>"']/g, '');
   const origin = `${safeProto}://${safeHost}`;
-  const rawHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+  const rawHtml = getIndexHtml(indexHtmlPath);
   const resolvedHtml = rawHtml
     .replace('content="/og-banner.webp"', `content="${origin}/og-banner.webp"`)
     .replace('</head>', `  <meta property="og:url" content="${origin}${safePath}" />\n  </head>`);
@@ -214,6 +226,11 @@ export function createPloiJaiServer({
 
       const ip = getClientIp(req);
       const now = Date.now();
+      if (adminFailures.size > 500) {
+        for (const [k, times] of adminFailures.entries()) {
+          if (times.every((t) => now - t >= ADMIN_RATE_WINDOW_MS)) adminFailures.delete(k);
+        }
+      }
       const recentFails = (adminFailures.get(ip) || []).filter(
         (t) => now - t < ADMIN_RATE_WINDOW_MS
       );

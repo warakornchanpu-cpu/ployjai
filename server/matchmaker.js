@@ -391,6 +391,7 @@ export class MatchmakerHub {
 
     for (const p of Object.values(room.participants)) {
       this.clientToRoom.delete(p.clientId);
+      this.rateBuckets.delete(p.clientId);
       const key = `${roomId}:${p.clientId}`;
       if (this.graceTimers.has(key)) {
         clearTimeout(this.graceTimers.get(key));
