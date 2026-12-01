@@ -82,12 +82,19 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   const deviceIdRef = useRef(getOrCreateDeviceId());
   const glowTimerRef = useRef(null);
   const typingStopTimerRef = useRef(null);
+  const lastTypingSentAtRef = useRef(0);
   const soundEnabledRef = useRef(soundAlertEnabled);
   const onMatchedRef = useRef(onMatched);
   const lastMsgIdRef = useRef(0);
   const activeRoomIdRef = useRef(getSavedRoomId());
   const queueStateRef = useRef(queueState);
   const sessionRef = useRef(session);
+  const rejoinCheckedRef = useRef(rejoinChecked);
+  const triggerPollRef = useRef(null);
+
+  useEffect(() => {
+    rejoinCheckedRef.current = rejoinChecked;
+  }, [rejoinChecked]);
 
   useEffect(() => {
     soundEnabledRef.current = soundAlertEnabled;
@@ -137,9 +144,15 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     let timerId = null;
 
     const runPoll = async () => {
+      if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
       try {
         const roomId = activeRoomIdRef.current || '';
-        const needsFullPoll = Boolean(roomId || queueStateRef.current === 'queuing' || !rejoinChecked);
+        const needsFullPoll = Boolean(
+          roomId || queueStateRef.current === 'queuing' || !rejoinCheckedRef.current
+        );
         const url = needsFullPoll
           ? `/api/poll?roomId=${encodeURIComponent(roomId)}&afterId=${lastMsgIdRef.current}`
           : '/api/queue/counts';
@@ -275,14 +288,24 @@ export function useChatService({ onMatched, idToken = null } = {}) {
       }
     };
 
+    triggerPollRef.current = () => {
+      if (cancelled) return;
+      if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      runPoll();
+    };
+
     runPoll();
     return () => {
       cancelled = true;
+      triggerPollRef.current = null;
       if (timerId) clearTimeout(timerId);
       if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
     };
-  }, [apiFetch, rejoinChecked, triggerGlow]);
+  }, [apiFetch, triggerGlow]);
 
   const startQueue = useCallback(
     async (role = selectedRole, mood = selectedMood) => {
@@ -313,6 +336,8 @@ export function useChatService({ onMatched, idToken = null } = {}) {
           activeRoomIdRef.current = res.data.roomId;
           setSavedRoomId(res.data.roomId);
         }
+        // Wake the poll loop immediately so matched rooms or active queues never wait on the 5s idle timer
+        triggerPollRef.current?.();
       } catch {
         setQueueState('idle');
         setSocketConnected(false);
@@ -334,19 +359,33 @@ export function useChatService({ onMatched, idToken = null } = {}) {
       const roomId = session?.roomId;
       if (!roomId || session?.closedPermanently || session?.partnerLeft) return;
 
-      apiFetch('/api/chat/typing', {
-        method: 'POST',
-        body: { roomId, isTyping: Boolean(isTyping) },
-      }).catch(() => {});
-
-      if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+      const now = Date.now();
       if (isTyping) {
+        // Throttle typing heartbeats to at most once every 1.8s instead of every keystroke
+        if (now - lastTypingSentAtRef.current >= 1800) {
+          lastTypingSentAtRef.current = now;
+          apiFetch('/api/chat/typing', {
+            method: 'POST',
+            body: { roomId, isTyping: true },
+          }).catch(() => {});
+        }
+        if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
         typingStopTimerRef.current = setTimeout(() => {
+          lastTypingSentAtRef.current = 0;
           apiFetch('/api/chat/typing', {
             method: 'POST',
             body: { roomId, isTyping: false },
           }).catch(() => {});
-        }, 1600);
+        }, 2000);
+      } else {
+        if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+        if (lastTypingSentAtRef.current !== 0) {
+          lastTypingSentAtRef.current = 0;
+          apiFetch('/api/chat/typing', {
+            method: 'POST',
+            body: { roomId, isTyping: false },
+          }).catch(() => {});
+        }
       }
     },
     [apiFetch, session?.closedPermanently, session?.partnerLeft, session?.roomId]

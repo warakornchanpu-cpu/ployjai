@@ -84,16 +84,16 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Adaptive 2-Column Hero (Mobile: Headline -> Role/CTA -> Scene; Desktop: 2-Column) */}
-        <section className="grid grid-cols-1 items-start gap-5 md:grid-cols-12 md:gap-x-7 md:gap-y-4 lg:gap-x-10">
+        {/* Adaptive 2-Column Hero (Mobile & Tablet < 1024px: Headline -> Role/CTA -> Scene; Desktop lg+: 2-Column) */}
+        <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-4">
           {/* Headline */}
-          <div className="space-y-3 sm:space-y-3.5 md:col-span-7 md:row-start-1">
+          <div className="space-y-3 sm:space-y-3.5 lg:col-span-7 lg:row-start-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#C8B6FF]/25 bg-[#362A5E]/55 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[#E0D7FF] backdrop-blur-md">
               <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
               <span>Anonymous 1-on-1 Peer Support · ปกปิดตัวตน 100%</span>
             </div>
 
-            <h1 className="text-[clamp(1.5rem,2.65vw,2.45rem)] font-bold leading-snug tracking-tight text-[#FAF7FF]">
+            <h1 className="text-balance text-[clamp(1.5rem,2.6vw,2.4rem)] font-bold leading-snug tracking-tight text-[#FAF7FF]">
               พื้นที่ปลอดภัย...{' '}
               <span className="text-[#D6C2FF]">สำหรับทุกเรื่องที่พูดกับใครไม่ได้</span>
             </h1>
@@ -104,8 +104,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Role & Mood CTA Card — appears above scene on mobile, right column on md+ */}
-          <div className="md:col-span-5 md:col-start-8 md:row-start-1 md:row-span-2 md:self-center">
+          {/* Role & Mood CTA Card — stacks cleanly on mobile/tablet, right column on lg+ */}
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center">
             <div className="glass-card p-5 sm:p-6 lg:p-7 space-y-4 sm:space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg sm:text-xl font-semibold text-[#FAF7FF]">
@@ -113,8 +113,8 @@ export default function HomePage() {
                 </h2>
               </div>
 
-              {/* Role Selection Cards (Single source of truth — goes straight into queue on click of CTA!) */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-1">
+              {/* Role Selection Cards */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
                 <button
                   type="button"
                   onClick={() => setSelectedRole('venter')}
@@ -252,7 +252,7 @@ export default function HomePage() {
           </div>
 
           {/* Companion Cats Ambient Window Scene */}
-          <div className="md:col-span-7 md:row-start-2">
+          <div className="lg:col-span-7 lg:row-start-2">
             <LofiWindowScene />
           </div>
         </section>

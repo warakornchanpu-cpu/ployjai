@@ -213,7 +213,7 @@ export default function AdminPage() {
               </div>
 
               <div className="glass-card p-4 sm:p-5">
-                <div className="text-xs text-[#DCD2F5]">ไอดีที่ถูกแบนถาวร (SQLite)</div>
+                <div className="text-xs text-[#DCD2F5]">ไอดีที่ถูกแบนถาวร (MySQL)</div>
                 <div className="mt-1 text-2xl font-bold text-[#F2B5D4] tabular-nums">
                   {data?.stats?.activeBans ?? 0} บัญชี
                 </div>

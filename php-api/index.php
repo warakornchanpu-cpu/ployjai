@@ -120,9 +120,14 @@ function build_session_view(array $room, string $viewerClientId, int $graceSec):
     $partnerRole = $isVenter ? 'listener' : 'venter';
     $myPersona = $isVenter ? $room['venter_persona'] : $room['listener_persona'];
     $partnerPersona = $isVenter ? $room['listener_persona'] : $room['venter_persona'];
-    $partnerLastSeen = strtotime($isVenter ? $room['listener_last_seen'] : $room['venter_last_seen']) ?: 0;
-    $partnerTypingUntil = $isVenter ? $room['listener_typing_until'] : $room['venter_typing_until'];
-    $now = time();
+
+    // Prefer SQL-computed idle seconds & typing flags (immune to PHP/MySQL clock drift)
+    $idleSec = $isVenter
+        ? (int)($room['listener_idle_sec'] ?? (time() - (strtotime((string)$room['listener_last_seen']) ?: 0)))
+        : (int)($room['venter_idle_sec'] ?? (time() - (strtotime((string)$room['venter_last_seen']) ?: 0)));
+    $partnerTyping = $isVenter
+        ? (bool)($room['listener_is_typing'] ?? false)
+        : (bool)($room['venter_is_typing'] ?? false);
 
     return [
         'roomId' => $room['room_id'],
@@ -130,9 +135,9 @@ function build_session_view(array $room, string $viewerClientId, int $graceSec):
         'myPersona' => $myPersona,
         'partnerRole' => $partnerRole,
         'partnerPersona' => $partnerPersona,
-        'partnerConnected' => ($now - $partnerLastSeen) <= 12,
-        'partnerTimedOut' => ($now - $partnerLastSeen) > $graceSec,
-        'partnerTyping' => $partnerTypingUntil ? (strtotime($partnerTypingUntil) >= $now) : false,
+        'partnerConnected' => $idleSec <= 12,
+        'partnerTimedOut' => $idleSec > $graceSec,
+        'partnerTyping' => $partnerTyping,
         'status' => $room['status'],
         'closedReason' => $room['closed_reason'],
     ];
@@ -342,18 +347,24 @@ try {
             send_json(200, ['ok' => true, 'banned' => true, 'counts' => $counts]);
         }
 
-        // Find active room (or specifically queried room to detect close)
+        // Find active room (or specifically queried room to detect close) with SQL-computed presence & typing
+        $roomSelect = 'SELECT *,
+            TIMESTAMPDIFF(SECOND, venter_last_seen, NOW()) AS venter_idle_sec,
+            TIMESTAMPDIFF(SECOND, listener_last_seen, NOW()) AS listener_idle_sec,
+            (venter_typing_until IS NOT NULL AND venter_typing_until >= NOW()) AS venter_is_typing,
+            (listener_typing_until IS NOT NULL AND listener_typing_until >= NOW()) AS listener_is_typing
+            FROM chat_rooms';
         $room = null;
         if ($roomIdParam !== '') {
             $stmt = $pdo->prepare(
-                'SELECT * FROM chat_rooms WHERE room_id = ? AND (venter_client_id = ? OR listener_client_id = ?) LIMIT 1'
+                "{$roomSelect} WHERE room_id = ? AND (venter_client_id = ? OR listener_client_id = ?) LIMIT 1"
             );
             $stmt->execute([$roomIdParam, $clientId, $clientId]);
             $room = $stmt->fetch() ?: null;
         }
         if (!$room) {
             $stmt = $pdo->prepare(
-                "SELECT * FROM chat_rooms WHERE status = 'active' AND (venter_client_id = ? OR listener_client_id = ?) ORDER BY created_at DESC LIMIT 1"
+                "{$roomSelect} WHERE status = 'active' AND (venter_client_id = ? OR listener_client_id = ?) ORDER BY created_at DESC LIMIT 1"
             );
             $stmt->execute([$clientId, $clientId]);
             $room = $stmt->fetch() ?: null;
@@ -500,6 +511,15 @@ try {
             send_json(404, ['ok' => false, 'error' => 'ROOM_NOT_FOUND']);
         }
 
+        // Cooldown: max 1 empathy action every 3 seconds per sender to prevent spam
+        $empRate = $pdo->prepare(
+            "SELECT 1 FROM chat_messages WHERE room_id = ? AND sender_client_id = ? AND kind = 'empathy' AND created_at >= DATE_SUB(NOW(), INTERVAL 3 SECOND) LIMIT 1"
+        );
+        $empRate->execute([$roomId, $clientId]);
+        if ($empRate->fetchColumn()) {
+            send_json(429, ['ok' => false, 'error' => 'RATE_LIMITED']);
+        }
+
         $timeStr = thai_time_now();
         $pdo->prepare(
             "INSERT INTO chat_messages (room_id, sender_client_id, kind, empathy_id, text, time_str) VALUES (?, ?, 'empathy', ?, ?, ?)"
@@ -552,6 +572,17 @@ try {
 
         $pdo->beginTransaction();
         try {
+            // Guard against duplicate reports from the same reporter against the same target within 10 minutes
+            $dupCheck = $pdo->prepare(
+                'SELECT 1 FROM reports WHERE reporter_id = ? AND target_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 10 MINUTE) LIMIT 1'
+            );
+            $dupCheck->execute([$reporterId, $targetId]);
+            if ($dupCheck->fetchColumn()) {
+                close_room_ephemeral($pdo, $roomId, 'partner_left');
+                $pdo->commit();
+                send_json(200, ['ok' => true, 'alreadyReported' => true, 'targetBanned' => is_banned($pdo, $targetId)]);
+            }
+
             $pdo->prepare('INSERT IGNORE INTO blocked_pairs (pair_key) VALUES (?)')
                 ->execute([make_pair_key($reporterId, $targetId)]);
 

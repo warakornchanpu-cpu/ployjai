@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useApp } from '../context/AppContext';
+import { soundEngine } from '../services/soundEngine';
 import AmbientSoundControls from '../components/AmbientSoundControls';
 
 export default function PreChatPage() {
@@ -43,6 +44,8 @@ export default function PreChatPage() {
 
   const handleReadyToMatch = () => {
     if (!socketConnected) return;
+    // Unlock Web Audio on explicit user gesture so match chime plays reliably on iOS/Safari
+    soundEngine.ensureContext();
     startQueue(selectedRole, selectedMood);
   };
 

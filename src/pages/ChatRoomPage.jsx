@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useApp } from '../context/AppContext';
 import AmbientSoundControls from '../components/AmbientSoundControls';
+import VentToVoidModal from '../components/VentToVoidModal';
 
 const EMPATHY_ICON_IDS = {
   hug: 'solar:heart-bold-duotone',
@@ -34,11 +35,18 @@ export default function ChatRoomPage() {
   const { chat } = useApp();
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState(null);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [hasReported, setHasReported] = useState(false);
+  const [postChatOpen, setPostChatOpen] = useState(false);
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [hasUnreadBelow, setHasUnreadBelow] = useState(false);
   const [reportReason, setReportReason] = useState('harassment');
   const [reportNote, setReportNote] = useState('');
   const bottomRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+  const isNearBottomRef = useRef(true);
   const textareaRef = useRef(null);
 
   const {
@@ -59,9 +67,22 @@ export default function ChatRoomPage() {
     closeRoom,
   } = chat;
 
+  const handleMessagesScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    isNearBottomRef.current = nearBottom;
+    if (nearBottom) setHasUnreadBelow(false);
+  };
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [session?.messages?.length, isPartnerTyping]);
+    if (isNearBottomRef.current) {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+      setHasUnreadBelow(false);
+    } else if (session?.messages?.length) {
+      setHasUnreadBelow(true);
+    }
+  }, [session?.messages?.length]);
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -107,6 +128,59 @@ export default function ChatRoomPage() {
     );
   }
 
+  if (postChatOpen) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8">
+        <div className="modal-card-enter glass-card w-full max-w-md p-6 sm:p-8 text-center space-y-5">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D6C2FF]/20 text-[#D6C2FF]">
+            <Icon icon="solar:moon-stars-bold-duotone" className="h-8 w-8" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#FAF7FF]">
+              ขอบคุณที่แวะมาปล่อยใจคืนนี้นะ
+            </h1>
+            <p className="text-xs sm:text-sm leading-relaxed text-[#DCD2F5]">
+              ข้อความทั้งหมดในห้องสนทนาถูกลบออกเรียบร้อยแล้ว หวังว่าหัวใจของคุณจะเบาลงอีกนิดนะ
+            </p>
+          </div>
+          <div className="flex flex-col gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate('/prechat', { replace: true, viewTransition: true })}
+              className="btn-mint min-h-[46px] w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
+            >
+              <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4" />
+              <span>จับคู่คุยกับเพื่อนใหม่</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVoidModalOpen(true)}
+              className="btn-rose min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
+            >
+              <Icon icon="solar:balloon-bold-duotone" className="h-4 w-4 text-[#F2B5D4]" />
+              <span>ปล่อยลอยฟ้า (Vent to the Void)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/', { replace: true, viewTransition: true })}
+              className="min-h-[42px] w-full rounded-full border border-white/15 bg-white/5 px-5 py-2 text-xs sm:text-sm text-[#DCD2F5] transition hover:bg-white/12 hover:text-[#FAF7FF] cursor-pointer"
+            >
+              กลับหน้าแรก
+            </button>
+          </div>
+          <p className="border-t border-white/10 pt-3 text-[11px] text-[#DCD2F5]/85">
+            หากยังรู้สึกไม่ไหว โทร{' '}
+            <a href="tel:1323" className="font-semibold text-[#D6C2FF] underline">
+              สายด่วนสุขภาพจิต 1323
+            </a>{' '}
+            ได้ตลอด 24 ชม.
+          </p>
+        </div>
+        <VentToVoidModal isOpen={voidModalOpen} onClose={() => setVoidModalOpen(false)} />
+      </div>
+    );
+  }
+
   if (!session || session.closedPermanently) {
     return <Navigate to="/prechat" replace />;
   }
@@ -128,6 +202,8 @@ export default function ChatRoomPage() {
     e?.preventDefault();
     if (!draft.trim() || isEnded || isSending) return;
     setIsSending(true);
+    setSendError(null);
+    isNearBottomRef.current = true;
     try {
       const res = await sendMessage(draft);
       if (res?.ok) {
@@ -135,6 +211,8 @@ export default function ChatRoomPage() {
         if (textareaRef.current) {
           textareaRef.current.style.height = 'auto';
         }
+      } else if (res?.error && res.error !== 'RATE_LIMITED') {
+        setSendError('ส่งข้อความไม่สำเร็จ กรุณาลองกดส่งอีกครั้ง');
       }
     } finally {
       setIsSending(false);
@@ -165,16 +243,17 @@ export default function ChatRoomPage() {
 
   const handleConfirmClose = () => {
     setConfirmExitOpen(false);
+    setPostChatOpen(true);
     closeRoom();
-    navigate('/', { replace: true });
   };
 
   const handleReportSubmit = async (e) => {
     e.preventDefault();
     await reportPartner(reportReason, reportNote);
+    setHasReported(true);
     setReportModalOpen(false);
     setReportNote('');
-    navigate('/', { replace: true });
+    navigate('/', { replace: true, viewTransition: true });
   };
 
   return (
@@ -285,7 +364,7 @@ export default function ChatRoomPage() {
               </span>
             </button>
 
-            {!isEnded && (
+            {!hasReported && (
               <button
                 type="button"
                 onClick={() => setReportModalOpen(true)}
@@ -317,8 +396,17 @@ export default function ChatRoomPage() {
       </header>
 
       {/* Scrollable Chat Message Area */}
-      <main className="safe-x z-10 flex-1 overflow-y-auto py-3.5 sm:py-5">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3">
+      <main
+        ref={scrollContainerRef}
+        onScroll={handleMessagesScroll}
+        className="safe-x relative z-10 flex-1 overflow-y-auto py-3.5 sm:py-5"
+      >
+        <div
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          className="mx-auto flex max-w-5xl flex-col gap-3"
+        >
           {session.messages.map((msg) => {
             if (msg.sender === 'system') {
               return (
@@ -373,6 +461,22 @@ export default function ChatRoomPage() {
 
           <div ref={bottomRef} />
         </div>
+
+        {hasUnreadBelow && (
+          <div className="sticky bottom-2 z-20 flex justify-center pointer-events-none">
+            <button
+              type="button"
+              onClick={() => {
+                isNearBottomRef.current = true;
+                setHasUnreadBelow(false);
+                bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="pointer-events-auto rounded-full border border-[#D6C2FF]/45 bg-[#2E2256]/92 px-3.5 py-1.5 text-xs font-medium text-[#FAF7FF] shadow-lg backdrop-blur-md cursor-pointer"
+            >
+              ข้อความใหม่ ↓
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Quick Empathy Bar + Message Compose Bar */}
@@ -427,6 +531,12 @@ export default function ChatRoomPage() {
                   <AmbientSoundControls compact />
                 </div>
               </div>
+
+              {sendError && (
+                <p role="alert" className="text-xs text-[#FF8FA3]">
+                  {sendError}
+                </p>
+              )}
 
               <form onSubmit={handleSubmit} className="flex items-end gap-2">
                 <div className="relative min-w-0 flex-1">

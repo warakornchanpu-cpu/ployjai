@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// Keep PHP and MySQL clocks aligned to Asia/Bangkok so presence/typing/timeout never drift.
+date_default_timezone_set('Asia/Bangkok');
+
 function get_config(): array {
     static $cfg = null;
     if ($cfg === null) {
@@ -27,7 +30,7 @@ function get_pdo(): PDO {
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $cfg['db_host'], $cfg['db_port'], $cfg['db_name']);
         $pdo = new PDO($dsn, $cfg['db_user'], $cfg['db_pass'], $opts);
     } catch (PDOException $e) {
-        // Auto-create ploijai_db and tables on first run if XAMPP MySQL is running
+        // Auto-create ploijai_db and tables only when DB is missing (never run DDL on normal requests)
         if ((int)$e->getCode() === 1049 || str_contains($e->getMessage(), 'Unknown database')) {
             $bootstrap = new PDO($dsnNoDb, $cfg['db_user'], $cfg['db_pass'], $opts);
             $schema = file_get_contents(__DIR__ . '/schema.sql');
@@ -41,36 +44,11 @@ function get_pdo(): PDO {
         }
     }
 
-    // Ensure tables & new security columns exist even on existing XAMPP databases
-    $check = $pdo->query("SHOW TABLES LIKE 'match_queue'")->fetchColumn();
-    if (!$check) {
-        $schema = file_get_contents(__DIR__ . '/schema.sql');
-        if ($schema !== false) {
-            $pdo->exec($schema);
-        }
-    } else {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS `admin_login_attempts` (
-              `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-              `ip_hash` VARCHAR(40) NOT NULL,
-              `attempted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-              INDEX `idx_admin_attempts_ip_time` (`ip_hash`, `attempted_at`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        ");
-        $hasQIp = $pdo->query("SHOW COLUMNS FROM `match_queue` LIKE 'ip_hash'")->fetchColumn();
-        if (!$hasQIp) {
-            $pdo->exec("ALTER TABLE `match_queue` ADD COLUMN `ip_hash` VARCHAR(40) NULL AFTER `user_id`");
-        }
-        $hasRIp = $pdo->query("SHOW COLUMNS FROM `chat_rooms` LIKE 'venter_ip_hash'")->fetchColumn();
-        if (!$hasRIp) {
-            $pdo->exec("ALTER TABLE `chat_rooms` ADD COLUMN `venter_ip_hash` VARCHAR(40) NULL AFTER `venter_user_id`, ADD COLUMN `listener_ip_hash` VARCHAR(40) NULL AFTER `listener_user_id`");
-        }
-    }
-
+    $pdo->exec("SET time_zone = '+07:00'");
     return $pdo;
 }
 
-function send_json(int $status, array $payload, bool $noStore = false): never {
+function send_json(int $status, array $payload, bool $noStore = true): never {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
