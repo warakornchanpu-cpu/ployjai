@@ -44,12 +44,14 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
-function sendJson(res, status, payload) {
+function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
     ...SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
+    ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
 }
@@ -60,6 +62,7 @@ function readJsonBody(req) {
     req.on('data', (chunk) => {
       raw += chunk;
       if (raw.length > 32_768) {
+        req.destroy();
         reject(new Error('PAYLOAD_TOO_LARGE'));
       }
     });
@@ -202,6 +205,8 @@ export function createPloiJaiServer({
     }
 
     if (urlPath.startsWith('/api/admin/')) {
+      // Prevent browsers and proxies from caching sensitive admin moderation responses
+      res.setHeader('Cache-Control', 'no-store');
       if (!adminPasscode) {
         sendJson(res, 503, { ok: false, error: 'ADMIN_NOT_CONFIGURED' });
         return;
@@ -305,6 +310,8 @@ export function createPloiJaiServer({
   });
 
   const io = new Server(httpServer, {
+    // Cap Socket.io payload size to 16 KB to prevent memory-exhaustion frames
+    maxHttpBufferSize: 16 * 1024,
     cors: {
       origin: corsOrigin,
       credentials: true,

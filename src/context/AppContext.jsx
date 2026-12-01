@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useChatService } from '../hooks/useChatService';
 import { soundEngine } from '../services/soundEngine';
@@ -107,26 +107,36 @@ export function AppProvider({ children }) {
     setLofiOn((prev) => soundEngine.setLofiPad(!prev));
   }, []);
 
-  return (
-    <AppContext.Provider
-      value={{
-        user,
-        authLoading,
-        authError,
-        isFirebaseConfigured,
-        isAuthenticated: Boolean(user),
-        loginWithGoogle,
-        logout,
-        rainOn,
-        lofiOn,
-        toggleRain,
-        toggleLofi,
-        chat,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+  const contextValue = useMemo(
+    () => ({
+      user,
+      authLoading,
+      authError,
+      isFirebaseConfigured,
+      isAuthenticated: Boolean(user),
+      loginWithGoogle,
+      logout,
+      rainOn,
+      lofiOn,
+      toggleRain,
+      toggleLofi,
+      chat,
+    }),
+    [
+      user,
+      authLoading,
+      authError,
+      loginWithGoogle,
+      logout,
+      rainOn,
+      lofiOn,
+      toggleRain,
+      toggleLofi,
+      chat,
+    ]
   );
+
+  return <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

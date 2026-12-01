@@ -462,6 +462,8 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     setQueueState('idle');
   }, [session?.roomId]);
 
+  const clearModerationNotice = useCallback(() => setModerationNotice(null), []);
+
   return {
     selectedRole,
     setSelectedRole,
@@ -478,7 +480,7 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     isPartnerTyping,
     activeEmpathyGlow,
     moderationNotice,
-    clearModerationNotice: () => setModerationNotice(null),
+    clearModerationNotice,
     empathyActions: EMPATHY_ACTIONS,
     reportReasons: REPORT_REASON_OPTIONS,
     startQueue,

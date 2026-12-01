@@ -135,7 +135,8 @@ export class MatchmakerHub {
   }
 
   createRoom(venter, listener) {
-    const roomId = `rm_${crypto.randomBytes(6).toString('hex')}`;
+    // 128-bit random room ID prevents room enumeration or guessing
+    const roomId = `rm_${crypto.randomBytes(16).toString('hex')}`;
     const venterPersona = LOFI_PERSONAS[Math.floor(Math.random() * LOFI_PERSONAS.length)];
     const listenerPool = LOFI_PERSONAS.filter((p) => p !== venterPersona);
     const listenerPersona = listenerPool[Math.floor(Math.random() * listenerPool.length)];
