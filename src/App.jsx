@@ -1,19 +1,37 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { AppProvider } from './context/AppContext';
 import HomePage from './pages/HomePage';
 
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const PreChatPage = lazy(() => import('./pages/PreChatPage'));
-const ChatRoomPage = lazy(() => import('./pages/ChatRoomPage'));
-const FaqPage = lazy(() => import('./pages/FaqPage'));
-const SupportUsPage = lazy(() => import('./pages/SupportUsPage'));
-const AboutUsPage = lazy(() => import('./pages/AboutUsPage'));
-const ContactUsPage = lazy(() => import('./pages/ContactUsPage'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
+const routeLoaders = {
+  '/auth': () => import('./pages/AuthPage'),
+  '/prechat': () => import('./pages/PreChatPage'),
+  '/chat': () => import('./pages/ChatRoomPage'),
+  '/vchat': () => import('./pages/ChatRoomPage'),
+  '/faq': () => import('./pages/FaqPage'),
+  '/supportus': () => import('./pages/SupportUsPage'),
+  '/aboutus': () => import('./pages/AboutUsPage'),
+  '/contactus': () => import('./pages/ContactUsPage'),
+  '/tos': () => import('./pages/LegalPage'),
+  '/privacy': () => import('./pages/LegalPage'),
+  '/admin': () => import('./pages/AdminPage'),
+};
+
+export function preloadRoute(path) {
+  routeLoaders[path]?.().catch(() => {});
+}
+
+const AuthPage = lazy(routeLoaders['/auth']);
+const PreChatPage = lazy(routeLoaders['/prechat']);
+const ChatRoomPage = lazy(routeLoaders['/chat']);
+const FaqPage = lazy(routeLoaders['/faq']);
+const SupportUsPage = lazy(routeLoaders['/supportus']);
+const AboutUsPage = lazy(routeLoaders['/aboutus']);
+const ContactUsPage = lazy(routeLoaders['/contactus']);
+const LegalPage = lazy(routeLoaders['/tos']);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AdminPage = lazy(routeLoaders['/admin']);
 
 function RouteFallback() {
   return (
@@ -29,10 +47,18 @@ function RouteFallback() {
   );
 }
 
+const HAS_VIEW_TRANSITIONS =
+  typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+
 function AnimatedRoutes() {
   const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
+
   return (
-    <div key={location.pathname} className="page-enter">
+    <div key={location.pathname} className={HAS_VIEW_TRANSITIONS ? 'flex flex-1 flex-col' : 'page-enter'}>
       <Suspense fallback={<RouteFallback />}>
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />

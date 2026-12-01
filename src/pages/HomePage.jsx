@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import LofiWindowScene from '../components/LofiWindowScene';
 import VentToVoidModal from '../components/VentToVoidModal';
 import { useApp } from '../context/AppContext';
+import { preloadRoute } from '../App';
 
 const MOOD_TAGS = [
   { label: 'เหนื่อย', icon: 'solar:battery-low-minimalistic-bold-duotone' },
@@ -33,13 +34,13 @@ export default function HomePage() {
 
   const handleStartChat = () => {
     if (hasActiveRoom) {
-      navigate(session.myRole === 'listener' ? '/vchat' : '/chat');
+      navigate(session.myRole === 'listener' ? '/vchat' : '/chat', { viewTransition: true });
       return;
     }
     if (isAuthenticated) {
-      navigate('/prechat');
+      navigate('/prechat', { viewTransition: true });
     } else {
-      navigate('/auth', { state: { from: '/prechat' } });
+      navigate('/auth', { viewTransition: true, state: { from: '/prechat' } });
     }
   };
 
@@ -221,6 +222,8 @@ export default function HomePage() {
               <div className="space-y-2.5 pt-0.5">
                 <button
                   type="button"
+                  onMouseEnter={() => preloadRoute(isAuthenticated ? '/prechat' : '/auth')}
+                  onFocus={() => preloadRoute(isAuthenticated ? '/prechat' : '/auth')}
                   onClick={handleStartChat}
                   className="btn-mint w-full flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base cursor-pointer"
                 >
@@ -277,7 +280,9 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => navigate('/supportus')}
+              onMouseEnter={() => preloadRoute('/supportus')}
+              onFocus={() => preloadRoute('/supportus')}
+              onClick={() => navigate('/supportus', { viewTransition: true })}
               className="btn-rose w-full sm:w-auto shrink-0 px-6 py-2.5 text-xs sm:text-sm font-medium cursor-pointer"
             >
               สนับสนุนเรา

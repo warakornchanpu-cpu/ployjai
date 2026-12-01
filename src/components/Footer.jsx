@@ -79,15 +79,15 @@ export default function Footer() {
 
           {/* Right: Secondary & Legal Links */}
           <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-xs sm:text-sm text-[#DCD2F5]">
-            <Link to="/contactus" className="transition hover:text-[#D6C2FF]">
+            <Link to="/contactus" viewTransition className="transition hover:text-[#D6C2FF]">
               ติดต่อเรา
             </Link>
             <span className="text-white/20">·</span>
-            <Link to="/tos" className="transition hover:text-[#D6C2FF]">
+            <Link to="/tos" viewTransition className="transition hover:text-[#D6C2FF]">
               เงื่อนไขการใช้งาน
             </Link>
             <span className="text-white/20">·</span>
-            <Link to="/privacy" className="transition hover:text-[#D6C2FF]">
+            <Link to="/privacy" viewTransition className="transition hover:text-[#D6C2FF]">
               นโยบายความเป็นส่วนตัว
             </Link>
           </div>

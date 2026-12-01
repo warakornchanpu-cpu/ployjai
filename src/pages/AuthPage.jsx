@@ -22,7 +22,7 @@ export default function AuthPage() {
     setSubmitting(true);
     try {
       await loginWithGoogle();
-      navigate(destination, { replace: true });
+      navigate(destination, { replace: true, viewTransition: true });
     } catch {
       // Error state is already stored in authError
     } finally {

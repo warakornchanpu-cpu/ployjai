@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useApp } from '../context/AppContext';
+import { preloadRoute } from '../App';
 import AmbientSoundControls from './AmbientSoundControls';
 
 const NAV_ITEMS = [
@@ -17,11 +18,12 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="safe-top sticky top-0 z-40 border-b border-white/10 bg-[#2E2256]/80 backdrop-blur-xl">
+    <header className="vt-navbar safe-top sticky top-0 z-40 border-b border-white/10 bg-[#2E2256]/80 backdrop-blur-xl">
       <div className="safe-x mx-auto flex max-w-7xl items-center justify-between gap-2 py-2.5 sm:py-3">
         {/* Brand Logo */}
         <Link
           to="/"
+          viewTransition
           aria-label="PloiJai หน้าแรก"
           className="group inline-flex min-w-0 shrink items-center text-[#FAF7FF] focus:outline-none"
         >
@@ -39,11 +41,14 @@ export default function Navbar() {
               key={item.to}
               to={item.to}
               end={item.end}
+              viewTransition
+              onMouseEnter={() => preloadRoute(item.to)}
+              onFocus={() => preloadRoute(item.to)}
               className={({ isActive }) =>
-                `rounded-full px-2.5 lg:px-3.5 py-1.5 text-xs lg:text-sm whitespace-nowrap transition ${
+                `rounded-full px-2.5 lg:px-3.5 py-1.5 text-xs lg:text-sm whitespace-nowrap transition-all duration-200 ${
                   isActive
-                    ? 'bg-white/12 font-medium text-[#D6C2FF] shadow-[0_0_12px_rgba(214,194,255,0.12)]'
-                    : 'text-[#DCD2F5] hover:bg-white/6 hover:text-[#FAF7FF]'
+                    ? 'bg-white/16 font-medium text-[#FAF7FF] shadow-[0_0_16px_rgba(214,194,255,0.28)]'
+                    : 'text-[#DCD2F5] hover:bg-white/8 hover:text-[#FAF7FF]'
                 }`
               }
             >
@@ -69,7 +74,9 @@ export default function Navbar() {
           ) : (
             <button
               type="button"
-              onClick={() => navigate('/auth')}
+              onMouseEnter={() => preloadRoute('/auth')}
+              onFocus={() => preloadRoute('/auth')}
+              onClick={() => navigate('/auth', { viewTransition: true })}
               className="hidden sm:inline-flex items-center gap-1.5 btn-mint px-3.5 lg:px-4 py-1.5 text-xs lg:text-sm whitespace-nowrap cursor-pointer"
             >
               <Icon icon="solar:login-2-bold-duotone" className="h-4 w-4 shrink-0" />
