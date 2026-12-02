@@ -277,24 +277,6 @@ button:not(:disabled):active {
 }
 
 /* Lofi Companion Cats Ambient Animations */
-@keyframes catPatchBreathe {
-  0%, 100% {
-    transform: translateY(0px) scaleY(1);
-  }
-  50% {
-    transform: translateY(-2.5px) scaleY(1.032);
-  }
-}
-
-@keyframes catSlowBlink {
-  0%, 88%, 96%, 100% {
-    transform: scaleY(0);
-  }
-  92% {
-    transform: scaleY(1.05);
-  }
-}
-
 @keyframes sleepZFloat {
   0% {
     opacity: 0;
@@ -399,18 +381,6 @@ button:not(:disabled):active {
   100% {
     opacity: 0;
   }
-}
-
-.cat-patch-breathe {
-  transform-origin: center bottom;
-  animation: catPatchBreathe 3.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-.cat-eye-lid {
-  transform-box: fill-box;
-  transform-origin: center top;
-  animation: catSlowBlink 6.2s ease-in-out infinite;
 }
 
 .sleep-z {
@@ -615,8 +585,6 @@ button:not(:disabled):active {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root),
-  .cat-patch-breathe,
-  .cat-eye-lid,
   .sleep-z,
   .mug-steam,
   .auto-meteor,

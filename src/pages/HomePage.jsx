@@ -6,7 +6,6 @@ import Footer from '../components/Footer';
 import LofiWindowScene from '../components/LofiWindowScene';
 import VentToVoidModal from '../components/VentToVoidModal';
 import { useApp } from '../context/AppContext';
-import { preloadRoute } from '../App';
 
 const MOOD_TAGS = [
   { label: 'เหนื่อย', icon: 'solar:battery-low-minimalistic-bold-duotone' },
@@ -276,8 +275,6 @@ export default function HomePage() {
 
             <button
               type="button"
-              onMouseEnter={() => preloadRoute('/supportus')}
-              onFocus={() => preloadRoute('/supportus')}
               onClick={() => navigate('/supportus', { viewTransition: true })}
               className="btn-rose w-full sm:w-auto shrink-0 px-6 py-2.5 text-xs sm:text-sm font-medium cursor-pointer"
             >

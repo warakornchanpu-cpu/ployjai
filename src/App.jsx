@@ -12,8 +12,6 @@ import LegalPage from './pages/LegalPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AdminPage from './pages/AdminPage';
 
-export function preloadRoute() {}
-
 const HAS_VIEW_TRANSITIONS =
   typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
 
@@ -30,8 +28,8 @@ function AnimatedRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/auth" element={<Navigate to="/prechat" replace />} />
         <Route path="/prechat" element={<PreChatPage />} />
-        <Route path="/chat" element={<ChatRoomPage routeRole="venter" />} />
-        <Route path="/vchat" element={<ChatRoomPage routeRole="listener" />} />
+        <Route path="/chat" element={<ChatRoomPage />} />
+        <Route path="/vchat" element={<ChatRoomPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/supportus" element={<SupportUsPage />} />
         <Route path="/aboutus" element={<AboutUsPage />} />

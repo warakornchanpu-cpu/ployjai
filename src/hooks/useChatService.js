@@ -64,7 +64,7 @@ function setSavedRoomId(roomId) {
   } catch {}
 }
 
-export function useChatService({ onMatched, idToken = null } = {}) {
+export function useChatService({ onMatched } = {}) {
   const [selectedRole, setSelectedRole] = useState('venter');
   const [selectedMood, setSelectedMood] = useState(null);
   const [queueState, setQueueState] = useState('idle'); // 'idle' | 'queuing' | 'matched'
