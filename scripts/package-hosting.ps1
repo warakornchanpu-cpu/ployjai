@@ -1,5 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $stageDir = Join-Path $projectRoot '.hosting-stage'
@@ -38,8 +39,17 @@ RewriteRule ^ index.html [QSA,L]
 "@
 [System.IO.File]::WriteAllText((Join-Path $stageDir '.htaccess'), $rootHtaccess, [System.Text.UTF8Encoding]::new($false))
 
-# Use ZipFile::CreateFromDirectory so leading dotfiles (.htaccess) are always included cleanly
-[System.IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+# Build ZIP with POSIX forward-slash entry names so Linux DirectAdmin/cPanel extracts folders cleanly (including dotfiles)
+$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+  $stagePrefix = (Resolve-Path $stageDir).Path.TrimEnd('\') + '\'
+  Get-ChildItem -Path $stageDir -Recurse -File -Force | ForEach-Object {
+    $entryName = $_.FullName.Substring($stagePrefix.Length).Replace('\', '/')
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  }
+} finally {
+  $zip.Dispose()
+}
 Remove-Item -Recurse -Force $stageDir
 
 $sizeKb = [Math]::Round((Get-Item $zipPath).Length / 1KB, 1)
