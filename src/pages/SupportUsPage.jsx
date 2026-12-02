@@ -39,6 +39,7 @@ function KBankLogo() {
 const TRANSPARENCY_ITEMS = [
   { icon: 'solar:shield-check-bold-duotone', text: 'ค่าเช่าเซิร์ฟเวอร์ & ฐานข้อมูล' },
   { icon: 'solar:stars-minimalistic-bold-duotone', text: 'ค่าต่ออายุโดเมนรายปี' },
+  { icon: 'solar:hand-heart-bold-duotone', text: 'แบ่งปันเป็นค่าอาหารให้น้องแมวจร' },
   { icon: 'solar:heart-bold-duotone', text: 'เปิดใช้ฟรี ไม่มีโฆษณา 100%' },
 ];
 
@@ -70,7 +71,7 @@ export default function SupportUsPage() {
           </h1>
           <p className="mx-auto max-w-xl text-xs sm:text-sm lg:text-[15px] leading-relaxed text-[#DCD2F5]">
             ขอบคุณที่ร่วมเป็นส่วนหนึ่งในการดูแลพื้นที่รับฟังยามค่ำคืนแห่งนี้นะครับ
-            ทุกยอดสนับสนุนไม่ว่าจะมากหรือน้อย ถูกนำไปดูแลระบบให้เปิดรับฟังทุกคนได้ฟรีตลอดไป
+            ทุกยอดสนับสนุนจะถูกนำไปดูแลค่าเซิร์ฟเวอร์ ค่าโดเมน และแบ่งปันเป็นค่าอาหารให้น้องแมวจรด้วยครับ
           </p>
         </div>
 
