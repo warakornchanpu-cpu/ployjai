@@ -112,7 +112,7 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     sessionRef.current = session;
   }, [session]);
 
-  const apiFetch = useCallback(async (endpoint, { method = 'GET', body } = {}) => {
+  const apiFetch = useCallback(async (endpoint, { method = 'GET', body, keepalive = false } = {}) => {
     const headers = {
       'X-Client-Id': clientIdRef.current,
       'X-Device-Id': deviceIdRef.current,
@@ -124,6 +124,7 @@ export function useChatService({ onMatched, idToken = null } = {}) {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      keepalive,
     });
     const json = await res.json().catch(() => ({ ok: false, error: 'INVALID_RESPONSE' }));
     return { status: res.status, ok: res.ok && json.ok !== false, data: json };
@@ -142,12 +143,20 @@ export function useChatService({ onMatched, idToken = null } = {}) {
   useEffect(() => {
     let cancelled = false;
     let timerId = null;
+    let inFlight = false;
+    let rerunRequested = false;
 
     const runPoll = async () => {
+      if (inFlight) {
+        rerunRequested = true;
+        return;
+      }
       if (timerId) {
         clearTimeout(timerId);
         timerId = null;
       }
+      inFlight = true;
+      rerunRequested = false;
       try {
         const roomId = activeRoomIdRef.current || '';
         const needsFullPoll = Boolean(
@@ -280,16 +289,27 @@ export function useChatService({ onMatched, idToken = null } = {}) {
           setSocketConnected(false);
           setSocketError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ PHP/MySQL ได้');
         }
+      } finally {
+        inFlight = false;
       }
 
       if (!cancelled) {
-        const fast = Boolean(activeRoomIdRef.current || queueStateRef.current === 'queuing');
-        timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+        if (rerunRequested) {
+          rerunRequested = false;
+          timerId = setTimeout(runPoll, 0);
+        } else {
+          const fast = Boolean(activeRoomIdRef.current || queueStateRef.current === 'queuing');
+          timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+        }
       }
     };
 
     triggerPollRef.current = () => {
       if (cancelled) return;
+      if (inFlight) {
+        rerunRequested = true;
+        return;
+      }
       if (timerId) {
         clearTimeout(timerId);
         timerId = null;
@@ -297,10 +317,18 @@ export function useChatService({ onMatched, idToken = null } = {}) {
       runPoll();
     };
 
+    const handlePageHide = () => {
+      if (queueStateRef.current === 'queuing') {
+        apiFetch('/api/queue/cancel', { method: 'POST', keepalive: true }).catch(() => {});
+      }
+    };
+    window.addEventListener('pagehide', handlePageHide);
+
     runPoll();
     return () => {
       cancelled = true;
       triggerPollRef.current = null;
+      window.removeEventListener('pagehide', handlePageHide);
       if (timerId) clearTimeout(timerId);
       if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
@@ -513,7 +541,7 @@ export function useChatService({ onMatched, idToken = null } = {}) {
     );
     setQueueState('idle');
     if (roomId) {
-      apiFetch('/api/room/close', { method: 'POST', body: { roomId } }).catch(() => {});
+      apiFetch('/api/room/close', { method: 'POST', body: { roomId }, keepalive: true }).catch(() => {});
     }
   }, [apiFetch, session?.roomId]);
 

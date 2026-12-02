@@ -96,6 +96,10 @@ function is_pair_blocked(PDO $pdo, string $a, string $b): bool {
 function prune_stale_queues(PDO $pdo, int $staleSec): void {
     $stmt = $pdo->prepare('DELETE FROM match_queue WHERE last_seen_at < DATE_SUB(NOW(), INTERVAL ? SECOND)');
     $stmt->execute([$staleSec]);
+    // Periodically purge closed room metadata older than 24h so chat_rooms & IP hashes never grow unbounded
+    if (random_int(1, 20) === 1) {
+        $pdo->exec("DELETE FROM chat_rooms WHERE status = 'closed' AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+    }
 }
 
 function get_queue_counts(PDO $pdo, int $staleSec): array {
@@ -703,12 +707,17 @@ try {
                  ON DUPLICATE KEY UPDATE reason = VALUES(reason), banned_by = 'admin', created_at = NOW()"
             )->execute([$targetId, $reason]);
 
-            // Kick from queue & close any active rooms
-            $pdo->prepare('DELETE FROM match_queue WHERE user_id = ? OR client_id = ?')->execute([$targetId, $targetId]);
+            // Kick from queue & close any active rooms matching device ID, tab client ID, or IP hash
+            $pdo->prepare('DELETE FROM match_queue WHERE user_id = ? OR client_id = ? OR ip_hash = ?')
+                ->execute([$targetId, $targetId, $targetId]);
             $rooms = $pdo->prepare(
-                "SELECT room_id FROM chat_rooms WHERE status = 'active' AND (venter_user_id = ? OR listener_user_id = ? OR venter_client_id = ? OR listener_client_id = ?)"
+                "SELECT room_id FROM chat_rooms WHERE status = 'active' AND (
+                    venter_user_id = ? OR listener_user_id = ?
+                    OR venter_client_id = ? OR listener_client_id = ?
+                    OR venter_ip_hash = ? OR listener_ip_hash = ?
+                )"
             );
-            $rooms->execute([$targetId, $targetId, $targetId, $targetId]);
+            $rooms->execute([$targetId, $targetId, $targetId, $targetId, $targetId, $targetId]);
             foreach ($rooms->fetchAll(PDO::FETCH_COLUMN) as $rid) {
                 close_room_ephemeral($pdo, (string)$rid, 'admin_ban');
             }
