@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { soundEngine } from '../services/soundEngine';
 import { useApp } from '../context/AppContext';
@@ -50,6 +50,13 @@ export default function LofiWindowScene() {
   const [lampOn, setLampOn] = useState(true);
   const [moonGlow, setMoonGlow] = useState(false);
   const [moonQuote, setMoonQuote] = useState(null);
+  const moonTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (moonTimerRef.current) clearTimeout(moonTimerRef.current);
+    };
+  }, []);
 
   const handleLampToggle = () => {
     setLampOn((prev) => {
@@ -66,7 +73,8 @@ export default function LofiWindowScene() {
       const candidates = MOON_QUOTES.filter((q) => q !== prev);
       return candidates[Math.floor(Math.random() * candidates.length)];
     });
-    setTimeout(() => setMoonGlow(false), 1850);
+    if (moonTimerRef.current) clearTimeout(moonTimerRef.current);
+    moonTimerRef.current = setTimeout(() => setMoonGlow(false), 1850);
   };
 
   return (

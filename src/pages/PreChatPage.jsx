@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { useApp } from '../context/AppContext';
@@ -28,6 +28,17 @@ export default function PreChatPage() {
   const hasActiveRoom = Boolean(session && !session.closedPermanently && !session.partnerLeft);
   const isBanned = moderationNotice?.type === 'banned';
   const isQueuing = queueState === 'queuing';
+
+  // Cancel matchmaking queue if user hits browser Back or navigates away while still waiting
+  const stillQueuingRef = useRef(false);
+  stillQueuingRef.current = isQueuing && !hasActiveRoom;
+  useEffect(() => {
+    return () => {
+      if (stillQueuingRef.current) {
+        cancelQueue();
+      }
+    };
+  }, [cancelQueue]);
 
   if (hasActiveRoom) {
     return <Navigate to={session.myRole === 'listener' ? '/vchat' : '/chat'} replace />;

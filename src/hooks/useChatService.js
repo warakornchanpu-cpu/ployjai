@@ -299,7 +299,10 @@ export function useChatService({ onMatched, idToken = null } = {}) {
           timerId = setTimeout(runPoll, 0);
         } else {
           const fast = Boolean(activeRoomIdRef.current || queueStateRef.current === 'queuing');
-          timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+          // Pause idle 5s queue-count polling while tab is hidden to save battery & Shared Hosting CPU
+          if (fast || typeof document === 'undefined' || !document.hidden) {
+            timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+          }
         }
       }
     };
@@ -317,17 +320,24 @@ export function useChatService({ onMatched, idToken = null } = {}) {
       runPoll();
     };
 
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        triggerPollRef.current?.();
+      }
+    };
     const handlePageHide = () => {
       if (queueStateRef.current === 'queuing') {
         apiFetch('/api/queue/cancel', { method: 'POST', keepalive: true }).catch(() => {});
       }
     };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
 
     runPoll();
     return () => {
       cancelled = true;
       triggerPollRef.current = null;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
       if (timerId) clearTimeout(timerId);
       if (glowTimerRef.current) clearTimeout(glowTimerRef.current);
