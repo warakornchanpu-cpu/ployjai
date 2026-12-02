@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 const ACCOUNT_NUMBER = '186-8-75549-7';
+
+const TRANSPARENCY_ITEMS = [
+  { icon: 'solar:shield-check-bold-duotone', text: 'ค่าเช่าเซิร์ฟเวอร์ & ฐานข้อมูล' },
+  { icon: 'solar:stars-minimalistic-bold-duotone', text: 'ค่าต่ออายุโดเมนรายปี' },
+  { icon: 'solar:heart-bold-duotone', text: 'เปิดใช้ฟรี ไม่มีโฆษณา 100%' },
+];
 
 export default function SupportUsPage() {
   const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'failed'
@@ -22,79 +29,122 @@ export default function SupportUsPage() {
     <div className="flex min-h-[100dvh] flex-col">
       <Navbar />
 
-      <main className="safe-x mx-auto w-full max-w-3xl flex-1 py-8 sm:py-12">
-        <div className="mb-8 text-center space-y-2.5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
+      <main className="safe-x mx-auto w-full max-w-4xl flex-1 py-6 sm:py-10 lg:py-12">
+        {/* Warm Editorial Header */}
+        <div className="mb-7 sm:mb-9 text-center space-y-3">
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl border border-[#F2B5D4]/30 bg-[#F2B5D4]/16 text-[#F2B5D4] shadow-[0_8px_24px_-6px_rgba(242,181,212,0.35)]">
             <Icon icon="solar:hand-heart-bold-duotone" className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#FAF7FF]">สนับสนุน PloiJai (ปล่อยใจ)</h1>
-          <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#DCD2F5]">
-            ขอบคุณที่ร่วมเป็นส่วนหนึ่งในการดูแลพื้นที่รับฟังแห่งนี้นะครับ ทุกยอดสนับสนุนจะถูกนำไปใช้เป็นค่าเช่าเซิร์ฟเวอร์
-            ค่าโดเมน และการพัฒนาระบบให้เปิดใช้งานได้ฟรีโดยไม่มีโฆษณาคั่นใจ
+          <h1 className="text-balance text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#FAF7FF]">
+            ร่วมต่อลมหายใจให้ <span className="text-[#D6C2FF]">PloiJai</span>
+          </h1>
+          <p className="mx-auto max-w-xl text-xs sm:text-sm lg:text-[15px] leading-relaxed text-[#DCD2F5]">
+            ขอบคุณที่ร่วมเป็นส่วนหนึ่งในการดูแลพื้นที่รับฟังยามค่ำคืนแห่งนี้นะครับ
+            ทุกยอดสนับสนุนไม่ว่าจะมากหรือน้อย ถูกนำไปดูแลระบบให้เปิดรับฟังทุกคนได้ฟรีตลอดไป
           </p>
         </div>
 
-        {/* Donation Card */}
-        <div className="glass-card p-6 sm:p-8">
-          <div className="grid grid-cols-1 items-center gap-7 md:grid-cols-12">
-            {/* Bank Info */}
-            <div className="space-y-4 md:col-span-7">
-              <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-[#2E2256]/65 px-4 py-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#138F2D] text-[11px] font-bold text-white shadow-sm">
+        {/* Main Support Card */}
+        <div className="glass-card overflow-hidden p-5 sm:p-8">
+          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
+            {/* Left: Bank Details & Transparency */}
+            <div className="space-y-5 md:col-span-7">
+              {/* Bank Identity */}
+              <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-[#2B2050]/75 px-4 py-2.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#138F2D] text-xs font-bold text-white shadow-sm">
                   K+
                 </span>
                 <div>
-                  <div className="text-xs text-[#DCD2F5]">ธนาคารกสิกรไทย (Kasikornbank)</div>
-                  <div className="text-sm font-semibold text-[#FAF7FF]">ประเภทออมทรัพย์</div>
+                  <div className="text-sm font-semibold text-[#FAF7FF]">ธนาคารกสิกรไทย</div>
+                  <div className="text-xs text-[#DCD2F5]">บัญชีออมทรัพย์ · Kasikornbank</div>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="text-xs text-[#DCD2F5]">เลขที่บัญชี</div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-2xl font-bold tracking-wider text-[#D6C2FF] tabular-nums">
+              {/* Account Number Highlight Box */}
+              <div className="rounded-2xl border border-[#D6C2FF]/25 bg-[#2B2050]/65 p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[#DCD2F5]">เลขที่บัญชี</span>
+                  <span className="text-[11px] text-[#D6C2FF]/85">พร้อมเพย์ / โอนผ่านแอป</span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-2xl sm:text-[1.75rem] font-bold tracking-wider text-[#FAF7FF] tabular-nums">
                     {ACCOUNT_NUMBER}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C2FF]/40 bg-[#D6C2FF]/15 px-3.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/28 cursor-pointer"
+                    className="btn-mint inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <Icon
                       icon={copyStatus === 'copied' ? 'solar:check-circle-bold-duotone' : 'solar:copy-bold-duotone'}
-                      className="h-4 w-4 text-[#D6C2FF]"
+                      className="h-4 w-4 shrink-0"
                     />
                     <span>
                       {copyStatus === 'copied'
                         ? 'คัดลอกแล้ว!'
                         : copyStatus === 'failed'
-                          ? 'คัดลอกไม่สำเร็จ (กรุณาคัดลอกเอง)'
+                          ? 'คัดลอกไม่สำเร็จ'
                           : 'คัดลอกเลขบัญชี'}
                     </span>
                   </button>
                 </div>
+
+                <div className="border-t border-white/10 pt-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <span className="text-[#DCD2F5]">ชื่อบัญชี</span>
+                  <span className="font-semibold text-[#FAF7FF]">นาย วรากร จันทร์ภู่</span>
+                </div>
               </div>
 
-              <div className="space-y-0.5 pt-1">
-                <div className="text-xs text-[#DCD2F5]">ชื่อบัญชี</div>
-                <div className="text-base font-medium text-[#FAF7FF]">
-                  นาย วรากร จันทร์ภู่
-                </div>
+              {/* Quiet Transparency Points */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5 text-xs text-[#DCD2F5]">
+                {TRANSPARENCY_ITEMS.map(({ icon, text }) => (
+                  <span key={text} className="inline-flex items-center gap-1.5">
+                    <Icon icon={icon} className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+                    <span>{text}</span>
+                  </span>
+                ))}
               </div>
             </div>
 
-            {/* Real PromptPay QR Image */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/15 bg-[#2E2256]/70 p-4 text-center md:col-span-5">
-              <div className="mb-3 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_10px_28px_rgba(18,12,42,0.45)]">
+            {/* Right: PromptPay QR Spotlight + Save QR Button (essential for mobile banking apps) */}
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-white/14 bg-gradient-to-b from-[#3A2B68]/75 to-[#261B49]/90 p-5 text-center md:col-span-5">
+              <div className="mb-3.5 overflow-hidden rounded-2xl bg-white p-2 shadow-[0_14px_34px_rgba(14,8,34,0.48)]">
                 <img
                   src={`${import.meta.env.BASE_URL}promptpay-qr.jpg`}
                   alt="PromptPay QR ธนาคารกสิกรไทย นาย วรากร จันทร์ภู่"
-                  className="w-48 sm:w-52 h-auto rounded-xl object-contain"
+                  className="w-44 sm:w-48 h-auto rounded-xl object-contain"
                 />
               </div>
-              <span className="text-xs text-[#DCD2F5]">สแกนผ่านแอปธนาคารได้ทุกธนาคาร</span>
+
+              <p className="text-xs font-medium text-[#FAF7FF]">สแกนได้ทุกแอปธนาคาร</p>
+              <p className="mt-0.5 text-[11px] text-[#DCD2F5]/85">รองรับ PromptPay ทุกธนาคารในไทย</p>
+
+              <a
+                href={`${import.meta.env.BASE_URL}promptpay-qr.jpg`}
+                download="ploijai-promptpay-qr.jpg"
+                className="mt-3.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-4 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/24"
+              >
+                <Icon icon="solar:square-top-down-bold-duotone" className="h-3.5 w-3.5 text-[#D6C2FF]" />
+                <span>บันทึกรูป QR ไว้สแกน</span>
+              </a>
             </div>
           </div>
+        </div>
+
+        {/* Gentle Closing Gratitude */}
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#2E2256]/55 px-5 py-4 text-center sm:text-left">
+          <p className="text-xs sm:text-sm text-[#DCD2F5]">
+            แค่แวะมาพักใจหรือบอกต่อพื้นที่นี้ให้เพื่อนที่กำลังเหนื่อย ก็เป็นกำลังใจที่ยิ่งใหญ่มากแล้วครับ
+          </p>
+          <Link
+            to="/prechat"
+            viewTransition
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-xs font-medium text-[#FAF7FF] transition hover:bg-white/15"
+          >
+            <Icon icon="solar:chat-round-dots-bold-duotone" className="h-4 w-4 text-[#D6C2FF]" />
+            <span>ไปหน้าจับคู่แชท</span>
+          </Link>
         </div>
       </main>
 

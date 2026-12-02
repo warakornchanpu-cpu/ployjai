@@ -276,57 +276,60 @@ export default function ChatRoomPage() {
       )}
 
       {/* Chat Header */}
-      <header className="safe-top z-20 border-b border-white/12 bg-[#2E2256]/88 backdrop-blur-xl">
-        <div className="safe-x mx-auto flex max-w-5xl items-center justify-between gap-2 py-2.5 sm:py-3">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="PloiJai"
-              className="hidden sm:block h-8 w-auto shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(200,182,255,0.25)]"
-            />
+      <header className="safe-top z-20 border-b border-white/12 bg-[#2B2050]/90 backdrop-blur-xl">
+        <div className="safe-x mx-auto flex max-w-3xl items-center justify-between gap-2 py-2.5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            {/* Partner Avatar with Live Status Dot */}
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#D6C2FF]/22 to-[#F2B5D4]/18">
+              <Icon
+                icon={
+                  session.partnerRole === 'listener'
+                    ? 'solar:headphones-round-sound-bold-duotone'
+                    : 'solar:user-speak-rounded-bold-duotone'
+                }
+                className={`h-5 w-5 ${
+                  session.partnerRole === 'listener' ? 'text-[#F2B5D4]' : 'text-[#D6C2FF]'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#2B2050] ${
+                  isEnded
+                    ? 'bg-[#DCD2F5]/45'
+                    : isReconnecting
+                      ? 'animate-ping bg-[#F2B5D4]'
+                      : 'bg-[#8CE99A]'
+                }`}
+              />
+            </div>
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="truncate text-sm sm:text-base font-semibold text-[#FAF7FF]">
                   {session.partnerPersona}
                 </span>
-                <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] sm:text-[11px] text-[#DCD2F5]">
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-medium ${
+                    session.partnerRole === 'listener'
+                      ? 'bg-[#F2B5D4]/16 text-[#F2B5D4]'
+                      : 'bg-[#D6C2FF]/16 text-[#D6C2FF]'
+                  }`}
+                >
                   {session.partnerRole === 'listener' ? 'ผู้รับฟัง' : 'ผู้ระบาย'}
                 </span>
               </div>
 
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs">
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      isEnded
-                        ? 'bg-[#DCD2F5]/50'
-                        : isReconnecting
-                          ? 'animate-ping bg-[#F2B5D4]'
-                          : 'bg-[#D6C2FF]'
-                    }`}
-                  />
-                  <span
-                    className={
-                      isEnded
-                        ? 'text-[#DCD2F5]'
-                        : isReconnecting
-                          ? 'text-[#F2B5D4]'
-                          : 'text-[#D6C2FF]'
-                    }
-                  >
-                    {isEnded
-                      ? 'จบการสนทนาแล้ว'
-                      : isReconnecting
-                        ? 'กำลังเชื่อมต่อใหม่...'
-                        : 'เชื่อมต่อแล้ว'}
-                  </span>
-                  <Icon icon="solar:signal-bold-duotone" className="h-3.5 w-3.5 text-[#DCD2F5]/70 shrink-0" />
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-[#DCD2F5]/85">
+                <span className={isEnded ? 'text-[#DCD2F5]/70' : isReconnecting ? 'text-[#F2B5D4]' : 'text-[#D6C2FF]'}>
+                  {isEnded
+                    ? 'จบการสนทนาแล้ว'
+                    : isReconnecting
+                      ? 'กำลังเชื่อมต่อใหม่...'
+                      : 'กำลังออนไลน์'}
                 </span>
-
                 {session.myPersona && (
-                  <span className="hidden sm:inline text-[#DCD2F5]/75">
-                    · ชื่อแฝงของคุณ: {session.myPersona}
+                  <span className="hidden sm:inline text-[#DCD2F5]/70">
+                    · คุณคือ {session.myPersona}
                   </span>
                 )}
               </div>
@@ -334,7 +337,7 @@ export default function ChatRoomPage() {
           </div>
 
           {/* Right Controls: Ambient Sound (sm+), 1323 Crisis Hotline, Alert Sound, Report, Close */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <div className="hidden sm:block">
               <AmbientSoundControls compact />
             </div>
@@ -343,7 +346,7 @@ export default function ChatRoomPage() {
               href="tel:1323"
               aria-label="โทรสายด่วนสุขภาพจิต 1323 ตลอด 24 ชั่วโมง"
               title="สายด่วนสุขภาพจิต 1323 (24 ชม.)"
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-2.5 py-1.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/24"
+              className="inline-flex h-9 min-w-[36px] items-center justify-center gap-1 rounded-full border border-[#D6C2FF]/30 bg-[#D6C2FF]/10 px-2.5 text-xs font-medium text-[#FAF7FF] transition hover:bg-[#D6C2FF]/22"
             >
               <Icon icon="solar:phone-calling-rounded-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
               <span className="hidden md:inline tabular-nums">1323</span>
@@ -355,19 +358,16 @@ export default function ChatRoomPage() {
               aria-pressed={soundAlertEnabled}
               aria-label={soundAlertEnabled ? 'ปิดเสียงแจ้งเตือนข้อความ' : 'เปิดเสียงแจ้งเตือนข้อความ'}
               title={soundAlertEnabled ? 'ปิดเสียงแจ้งเตือน' : 'เปิดเสียงแจ้งเตือน'}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-full border px-2.5 text-xs transition cursor-pointer ${
                 soundAlertEnabled
-                  ? 'border-[#D6C2FF]/40 bg-[#D6C2FF]/15 text-[#FAF7FF]'
-                  : 'border-white/15 bg-white/5 text-[#DCD2F5]'
+                  ? 'border-[#D6C2FF]/35 bg-[#D6C2FF]/14 text-[#FAF7FF]'
+                  : 'border-white/12 bg-white/5 text-[#DCD2F5]'
               }`}
             >
               <Icon
                 icon={soundAlertEnabled ? 'solar:bell-bing-bold-duotone' : 'solar:bell-off-bold-duotone'}
                 className={`h-4 w-4 ${soundAlertEnabled ? 'text-[#D6C2FF]' : ''}`}
               />
-              <span className="hidden lg:inline">
-                เสียงเตือน: {soundAlertEnabled ? 'เปิด' : 'ปิด'}
-              </span>
             </button>
 
             {!hasReported && (
@@ -376,10 +376,10 @@ export default function ChatRoomPage() {
                 onClick={() => setReportModalOpen(true)}
                 aria-label="รายงานพฤติกรรมไม่เหมาะสม"
                 title="รายงานพฤติกรรมไม่เหมาะสม"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 sm:px-3 py-1.5 text-xs text-[#DCD2F5] transition hover:border-[#FF8FA3]/55 hover:text-[#FAF7FF] cursor-pointer"
+                className="inline-flex h-9 min-w-[36px] items-center justify-center gap-1 rounded-full border border-white/12 bg-white/5 px-2.5 text-xs text-[#DCD2F5] transition hover:border-[#FF8FA3]/50 hover:text-[#FAF7FF] cursor-pointer"
               >
                 <Icon icon="solar:flag-2-bold-duotone" className="h-4 w-4 text-[#FF8FA3] shrink-0" />
-                <span className="hidden sm:inline">รายงาน</span>
+                <span className="hidden md:inline">รายงาน</span>
               </button>
             )}
 
@@ -387,15 +387,12 @@ export default function ChatRoomPage() {
               type="button"
               onClick={() => (isEnded ? handleConfirmClose() : setConfirmExitOpen(true))}
               aria-label={isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#FF8FA3]/55 bg-[#FF8FA3]/18 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#FF8FA3]/32 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FF8FA3]/50 bg-[#FF8FA3]/16 px-3 sm:px-3.5 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#FF8FA3]/30 cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5 text-[#FF8FA3] shrink-0" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
-              <span className="hidden xs:inline sm:inline">
-                {isEnded ? 'กลับหน้าจับคู่' : 'ปิดห้องสนทนา'}
-              </span>
-              <span className="inline sm:hidden">{isEnded ? 'ออก' : 'ปิดห้อง'}</span>
+              <span>{isEnded ? 'ออก' : 'ปิดห้อง'}</span>
             </button>
           </div>
         </div>
@@ -405,19 +402,23 @@ export default function ChatRoomPage() {
       <main
         ref={scrollContainerRef}
         onScroll={handleMessagesScroll}
-        className="safe-x relative z-10 flex-1 overflow-y-auto py-3.5 sm:py-5"
+        className="safe-x relative z-10 flex-1 overflow-y-auto py-4 sm:py-6"
       >
         <div
           role="log"
           aria-live="polite"
           aria-relevant="additions"
-          className="mx-auto flex max-w-5xl flex-col gap-3"
+          className="mx-auto flex max-w-3xl flex-col"
         >
-          {session.messages.map((msg) => {
+          {session.messages.map((msg, idx) => {
+            const prevMsg = idx > 0 ? session.messages[idx - 1] : null;
+            const sameSenderAsPrev =
+              prevMsg && prevMsg.sender === msg.sender && (msg.sender === 'me' || msg.sender === 'partner');
+
             if (msg.sender === 'system') {
               return (
-                <div key={msg.id} className="chat-msg-enter my-0.5 flex justify-center">
-                  <div className="max-w-full rounded-2xl sm:rounded-full border border-white/12 bg-[#2E2256]/88 px-3.5 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5]">
+                <div key={msg.id} className="chat-msg-enter my-2.5 flex justify-center">
+                  <div className="max-w-full rounded-2xl sm:rounded-full border border-white/10 bg-[#2B2050]/82 px-4 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5]">
                     {msg.text}
                   </div>
                 </div>
@@ -426,9 +427,9 @@ export default function ChatRoomPage() {
 
             if (msg.sender === 'empathy') {
               return (
-                <div key={msg.id} className="chat-msg-enter my-0.5 flex justify-center">
-                  <div className="max-w-full rounded-2xl sm:rounded-full border border-[#F2B5D4]/45 bg-[#F2B5D4]/18 px-3.5 py-1.5 text-center text-[11px] sm:text-xs font-medium text-[#FAF7FF] shadow-[0_0_18px_rgba(242,181,212,0.22)]">
-                    ✦ {msg.text} · {msg.timestamp}
+                <div key={msg.id} className="chat-msg-enter my-2 flex justify-center">
+                  <div className="max-w-full rounded-2xl sm:rounded-full border border-[#F2B5D4]/40 bg-gradient-to-r from-[#F2B5D4]/16 via-[#D6C2FF]/16 to-[#F2B5D4]/16 px-4 py-1.5 text-center text-[11px] sm:text-xs font-medium text-[#FAF7FF] shadow-[0_4px_18px_rgba(242,181,212,0.18)]">
+                    ✦ {msg.text} · <span className="tabular-nums opacity-85">{msg.timestamp}</span>
                   </div>
                 </div>
               );
@@ -438,18 +439,25 @@ export default function ChatRoomPage() {
             return (
               <div
                 key={msg.id}
-                className={`chat-msg-enter flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+                className={`chat-msg-enter flex flex-col ${isMe ? 'items-end' : 'items-start'} ${
+                  sameSenderAsPrev ? 'mt-1.5' : 'mt-3.5 first:mt-0'
+                }`}
               >
+                {!isMe && !sameSenderAsPrev && (
+                  <span className="mb-1 px-1.5 text-[11px] font-medium text-[#DCD2F5]/80">
+                    {session.partnerPersona}
+                  </span>
+                )}
                 <div
-                  className={`max-w-[88%] sm:max-w-[74%] lg:max-w-[64%] rounded-[20px] px-4 py-2.5 sm:py-3 text-sm leading-relaxed shadow-md ${
+                  className={`max-w-[85%] sm:max-w-[76%] rounded-[20px] px-4 py-2.5 text-sm leading-relaxed ${
                     isMe
-                      ? 'rounded-br-md bg-[#D6C2FF] text-[#2E2256] font-medium shadow-[0_4px_18px_rgba(214,194,255,0.2)]'
-                      : 'rounded-bl-md border border-white/14 bg-[#47367A]/92 text-[#FAF7FF]'
+                      ? 'rounded-br-[6px] bg-gradient-to-br from-[#E2CEFF] to-[#CEB5FF] text-[#231645] font-medium shadow-[0_6px_20px_-6px_rgba(214,194,255,0.38)]'
+                      : 'rounded-bl-[6px] border border-white/14 bg-[#443375]/92 text-[#FAF7FF] shadow-[0_6px_18px_-8px_rgba(16,10,38,0.45)]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                 </div>
-                <span className="mt-1 px-1 text-[10px] sm:text-[11px] text-[#DCD2F5]/75 tabular-nums">
+                <span className="mt-1 px-1.5 text-[10px] text-[#DCD2F5]/65 tabular-nums">
                   {msg.timestamp}
                 </span>
               </div>
@@ -457,10 +465,14 @@ export default function ChatRoomPage() {
           })}
 
           {isPartnerTyping && !isEnded && (
-            <div className="flex items-start">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#47367A]/75 px-3.5 py-1.5 text-xs text-[#DCD2F5]">
-                <span className="tracking-widest text-[#D6C2FF] animate-pulse">...</span>
-                <span>{session.partnerPersona} กำลังพิมพ์</span>
+            <div className="mt-3 flex items-start">
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-white/12 bg-[#443375]/80 px-3.5 py-2 text-xs text-[#DCD2F5]">
+                <span className="inline-flex items-center gap-1" aria-hidden="true">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D6C2FF] animate-bounce [animation-delay:0ms]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F2B5D4] animate-bounce [animation-delay:150ms]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#CBEBFF] animate-bounce [animation-delay:300ms]" />
+                </span>
+                <span>{session.partnerPersona} กำลังพิมพ์...</span>
               </div>
             </div>
           )}
@@ -477,7 +489,7 @@ export default function ChatRoomPage() {
                 setHasUnreadBelow(false);
                 bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="pointer-events-auto rounded-full border border-[#D6C2FF]/45 bg-[#2E2256]/92 px-3.5 py-1.5 text-xs font-medium text-[#FAF7FF] shadow-lg backdrop-blur-md cursor-pointer"
+              className="pointer-events-auto rounded-full border border-[#D6C2FF]/45 bg-[#2B2050]/95 px-4 py-1.5 text-xs font-medium text-[#FAF7FF] shadow-lg cursor-pointer"
             >
               ข้อความใหม่ ↓
             </button>
@@ -485,12 +497,12 @@ export default function ChatRoomPage() {
         )}
       </main>
 
-      {/* Quick Empathy Bar + Message Compose Bar */}
+      {/* Quick Empathy Bar + Unified Pill Compose Dock */}
       <div
-        className="z-20 border-t border-white/12 bg-[#2E2256]/90 backdrop-blur-xl"
-        style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom, 0px))' }}
+        className="z-20 border-t border-white/12 bg-[#2B2050]/92 backdrop-blur-xl"
+        style={{ paddingBottom: 'max(0.7rem, env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="safe-x mx-auto max-w-5xl pt-2.5 space-y-2">
+        <div className="safe-x mx-auto max-w-3xl pt-2.5 space-y-2.5">
           {isEnded ? (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 py-1.5">
               <span className="text-xs sm:text-sm text-[#DCD2F5]">
@@ -506,8 +518,7 @@ export default function ChatRoomPage() {
             </div>
           ) : (
             <>
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
-                <span className="shrink-0 text-[11px] text-[#DCD2F5]">ส่งความอบอุ่น:</span>
+              <div className="no-scrollbar flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
                 {empathyActions.map((act) => {
                   const iconId = EMPATHY_ICON_IDS[act.id] || 'solar:heart-bold-duotone';
                   return (
@@ -515,9 +526,9 @@ export default function ChatRoomPage() {
                       key={act.id}
                       type="button"
                       onClick={() => sendEmpathy(act.id)}
-                      className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[#F2B5D4]/35 bg-[#F2B5D4]/12 px-3 py-1 text-xs text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#F2B5D4]/28 cursor-pointer"
+                      className="shrink-0 inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#F2B5D4]/30 bg-[#F2B5D4]/10 px-3 py-1 text-xs text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#F2B5D4]/24 cursor-pointer"
                     >
-                      <Icon icon={iconId} className="h-4 w-4 text-[#F2B5D4] shrink-0" />
+                      <Icon icon={iconId} className="h-3.5 w-3.5 text-[#F2B5D4] shrink-0" />
                       <span>{act.label}</span>
                     </button>
                   );
@@ -527,9 +538,9 @@ export default function ChatRoomPage() {
                   type="button"
                   onClick={handlePickIcebreaker}
                   title="สุ่มประโยคทักทายหรือคำถามเริ่มต้นให้เติมลงกล่องพิมพ์"
-                  className="shrink-0 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#D6C2FF]/45 bg-[#D6C2FF]/14 px-3 py-1 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#D6C2FF]/26 cursor-pointer"
+                  className="shrink-0 inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#D6C2FF]/35 bg-[#D6C2FF]/12 px-3 py-1 text-xs font-medium text-[#FAF7FF] whitespace-nowrap transition hover:bg-[#D6C2FF]/24 cursor-pointer"
                 >
-                  <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
+                  <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-3.5 w-3.5 text-[#D6C2FF] shrink-0" />
                   <span>สุ่มคำทักทาย</span>
                 </button>
 
@@ -544,8 +555,11 @@ export default function ChatRoomPage() {
                 </p>
               )}
 
-              <form onSubmit={handleSubmit} className="flex items-end gap-2">
-                <div className="relative min-w-0 flex-1">
+              <form
+                onSubmit={handleSubmit}
+                className="flex items-end gap-2 rounded-[26px] border border-white/15 bg-[#3D2E6B]/85 p-1.5 pl-4 transition focus-within:border-[#D6C2FF]/65 focus-within:shadow-[0_0_0_3px_rgba(214,194,255,0.14)]"
+              >
+                <div className="relative min-w-0 flex-1 py-1.5">
                   <textarea
                     ref={textareaRef}
                     rows={1}
@@ -553,11 +567,11 @@ export default function ChatRoomPage() {
                     onChange={handleDraftChange}
                     onKeyDown={handleTextareaKeyDown}
                     maxLength={1000}
-                    placeholder="พิมพ์ข้อความของคุณอย่างสบายใจ... (Shift+Enter เพื่อขึ้นบรรทัดใหม่)"
-                    className="block max-h-32 w-full resize-none rounded-3xl border border-white/15 bg-[#47367A]/75 px-4 sm:px-5 py-2.5 sm:py-3 text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/65 outline-none transition focus:border-[#D6C2FF]"
+                    placeholder="พิมพ์ความในใจของคุณตรงนี้..."
+                    className="block max-h-32 w-full resize-none bg-transparent text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/60 outline-none"
                   />
                   {draft.length > 800 && (
-                    <span className="pointer-events-none absolute right-3.5 bottom-1.5 text-[10px] text-[#DCD2F5]/75 tabular-nums">
+                    <span className="pointer-events-none absolute right-1 bottom-0.5 text-[10px] text-[#DCD2F5]/75 tabular-nums">
                       {draft.length}/1000
                     </span>
                   )}
@@ -565,7 +579,8 @@ export default function ChatRoomPage() {
                 <button
                   type="submit"
                   disabled={!draft.trim() || isSending || !socketConnected}
-                  className="btn-mint shrink-0 inline-flex min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full px-4 sm:px-5 py-2.5 sm:py-3 text-sm disabled:opacity-45 cursor-pointer"
+                  aria-label="ส่งข้อความ"
+                  className="btn-mint shrink-0 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs sm:text-sm font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   <span>ส่ง</span>
                   <Icon icon="solar:plain-2-bold-duotone" className="h-4 w-4 shrink-0" />
