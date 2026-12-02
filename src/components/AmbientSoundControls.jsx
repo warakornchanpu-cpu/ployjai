@@ -30,7 +30,7 @@ export default function AmbientSoundControls({ compact = false }) {
         }`}
       >
         <Icon icon="solar:cloud-rain-bold-duotone" className="h-4 w-4 shrink-0" />
-        {!compact && <span className="hidden lg:inline">เสียงฝน</span>}
+        {!compact && <span className="hidden sm:inline">เสียงฝน</span>}
       </button>
 
       <button
@@ -46,7 +46,7 @@ export default function AmbientSoundControls({ compact = false }) {
         }`}
       >
         <Icon icon="solar:headphones-round-bold-duotone" className="h-4 w-4 shrink-0" />
-        {!compact && <span className="hidden lg:inline">Lofi</span>}
+        {!compact && <span className="hidden sm:inline">Lofi</span>}
       </button>
     </div>
   );

@@ -228,7 +228,12 @@ try {
 
     // --- Queue Counts (Public for HomePage badges) ---
     if ($method === 'GET' && $path === '/api/queue/counts') {
-        send_json(200, ['ok' => true, 'counts' => get_queue_counts($pdo, $cfg['queue_stale_sec'])]);
+        $activeRooms = (int)$pdo->query("SELECT COUNT(*) FROM chat_rooms WHERE status = 'active'")->fetchColumn();
+        send_json(200, [
+            'ok' => true,
+            'counts' => get_queue_counts($pdo, $cfg['queue_stale_sec']),
+            'activeRooms' => $activeRooms,
+        ]);
     }
 
     // --- Queue Join (FIFO Transactional Matchmaking) ---

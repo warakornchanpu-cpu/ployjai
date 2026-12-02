@@ -69,6 +69,7 @@ export function useChatService({ onMatched } = {}) {
   const [selectedMood, setSelectedMood] = useState(null);
   const [queueState, setQueueState] = useState('idle'); // 'idle' | 'queuing' | 'matched'
   const [queueCounts, setQueueCounts] = useState({ venters: 0, listeners: 0 });
+  const [activeRooms, setActiveRooms] = useState(0);
   const [soundAlertEnabled, setSoundAlertEnabled] = useState(true);
   const [socketConnected, setSocketConnected] = useState(false);
   const [socketError, setSocketError] = useState(null);
@@ -179,6 +180,9 @@ export function useChatService({ onMatched } = {}) {
 
           if (data.counts && typeof data.counts.venters === 'number') {
             setQueueCounts(data.counts);
+          }
+          if (typeof data.activeRooms === 'number') {
+            setActiveRooms(data.activeRooms);
           }
 
           if (data.banned) {
@@ -564,6 +568,7 @@ export function useChatService({ onMatched } = {}) {
     setSelectedMood,
     queueState,
     queueCounts,
+    activeRooms,
     soundAlertEnabled,
     setSoundAlertEnabled,
     socketConnected,

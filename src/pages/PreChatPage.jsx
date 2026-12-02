@@ -248,6 +248,21 @@ export default function PreChatPage() {
               </button>
             </div>
 
+            {/* Quick Listener Guide — helps new listeners give warm, non-judgmental support */}
+            {selectedRole === 'listener' && (
+              <div className="rounded-2xl border border-[#F2B5D4]/25 bg-[#F2B5D4]/8 p-3.5 text-left space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F2B5D4]">
+                  <Icon icon="solar:heart-bold-duotone" className="h-4 w-4 shrink-0" />
+                  <span>แนวทางรับฟังสั้นๆ 3 ข้อ</span>
+                </div>
+                <ul className="space-y-1 text-[11px] sm:text-xs leading-relaxed text-[#DCD2F5]">
+                  <li>· รับฟังอย่างตั้งใจโดยไม่ตัดสินหรือเปรียบเทียบกับเรื่องของใคร</li>
+                  <li>· ไม่ต้องรีบแนะนำทางออก แค่สะท้อนว่าเข้าใจความรู้สึกเขาก็ช่วยได้มากแล้ว</li>
+                  <li>· หากอีกฝ่ายส่งสัญญาณเสี่ยงทำร้ายตัวเอง แนะนำให้โทรสายด่วน 1323 อย่างอ่อนโยน</li>
+                </ul>
+              </div>
+            )}
+
             {/* Compact Mental Health Safety Notice */}
             <p className="border-t border-white/10 pt-3.5 text-[11px] leading-relaxed text-[#DCD2F5]/85">
               พื้นที่รับฟังระหว่างผู้ใช้งานทั่วไป ไม่ใช่บริการทางการแพทย์ · หากต้องการความช่วยเหลือเร่งด่วน โทร{' '}

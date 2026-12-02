@@ -13,6 +13,20 @@ const MOOD_TAGS = [
   { label: 'เครียด', icon: 'solar:cloud-storm-bold-duotone' },
 ];
 
+function getTimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 22 || hour < 5) {
+    return 'ดึกแล้วยังไม่นอนเหรอ แวะมานั่งพักริมหน้าต่าง ฟังเสียงฝนเบาๆ แล้วปล่อยใจเล่าให้คนแปลกหน้าที่พร้อมรับฟังโดยไม่ตัดสิน หรืออาสาเป็นเพื่อนรับฟังใครสักคน';
+  }
+  if (hour < 12) {
+    return 'เช้านี้มีเรื่องค้างคาใจอยู่ไหม แวะมาพักหายใจสักครู่ แล้วเล่าให้คนแปลกหน้าที่พร้อมรับฟังโดยไม่ตัดสิน หรืออาสาเป็นเพื่อนรับฟังใครสักคน';
+  }
+  if (hour < 18) {
+    return 'วันนี้เหนื่อยมากไหม แวะมานั่งพักใจสักแป๊บ ฟังเสียงฝนเบาๆ แล้วปล่อยใจเล่าให้คนแปลกหน้าที่พร้อมรับฟังโดยไม่ตัดสิน หรืออาสาเป็นเพื่อนรับฟังใครสักคน';
+  }
+  return 'ไม่ว่าวันนี้จะเหนื่อยล้ามาจากไหน แวะมานั่งพักริมหน้าต่าง ฟังเสียงฝนเบาๆ แล้วปล่อยใจเล่าให้คนแปลกหน้าที่พร้อมรับฟังโดยไม่ตัดสิน หรืออาสาเป็นเพื่อนรับฟังใครสักคน';
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const { chat } = useApp();
@@ -24,6 +38,7 @@ export default function HomePage() {
     selectedMood,
     setSelectedMood,
     queueCounts,
+    activeRooms,
     session,
     moderationNotice,
     clearModerationNotice,
@@ -47,7 +62,7 @@ export default function HomePage() {
     <div className="flex min-h-[100dvh] flex-col">
       <Navbar />
 
-      <main className="safe-x compact-short-vh mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center py-4 sm:py-8 lg:py-10">
+      <main className="safe-x compact-short-vh mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center py-3 sm:py-6 lg:py-8">
         {moderationNotice && (
           <div
             role="status"
@@ -84,32 +99,32 @@ export default function HomePage() {
         )}
 
         {/* Adaptive 2-Column Hero (Mobile & Tablet < 1024px: Headline -> Role/CTA -> Scene; Desktop lg+: 2-Column) */}
-        <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-4">
+        <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-4">
           {/* Headline */}
-          <div className="space-y-3 sm:space-y-3.5 lg:col-span-7 lg:row-start-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#C8B6FF]/25 bg-[#362A5E]/55 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[#E0D7FF] backdrop-blur-md">
-              <Icon icon="solar:stars-minimalistic-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
-              <span>Anonymous 1-on-1 Peer Support · ปกปิดตัวตน 100%</span>
-            </div>
-
-            <h1 className="text-balance text-[clamp(1.5rem,2.6vw,2.4rem)] font-bold leading-snug tracking-tight text-[#FAF7FF]">
+          <div className="space-y-2.5 lg:col-span-7 lg:row-start-1">
+            <h1 className="text-balance text-[clamp(1.5rem,2.6vw,2.35rem)] font-bold leading-snug tracking-tight text-[#FAF7FF]">
               พื้นที่ปลอดภัย...{' '}
               <span className="text-[#D6C2FF]">สำหรับทุกเรื่องที่พูดกับใครไม่ได้</span>
             </h1>
 
-            <p className="max-w-2xl text-xs sm:text-sm lg:text-base leading-relaxed text-[#DCD2F5]">
-              ไม่ว่าคืนนี้จะเหนื่อยล้ามาจากไหน แวะมานั่งพักริมหน้าต่าง ฟังเสียงฝนเบาๆ
-              แล้วปล่อยใจเล่าให้คนแปลกหน้าที่พร้อมรับฟังโดยไม่ตัดสิน หรืออาสาเป็นเพื่อนรับฟังใครสักคน
+            <p className="max-w-2xl text-xs sm:text-sm lg:text-[15px] leading-relaxed text-[#DCD2F5]">
+              {getTimeGreeting()}
             </p>
           </div>
 
           {/* Role & Mood CTA Card — stacks cleanly on mobile/tablet, right column on lg+ */}
           <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center">
-            <div className="glass-card p-5 sm:p-6 lg:p-7 space-y-4 sm:space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg sm:text-xl font-semibold text-[#FAF7FF]">
+            <div className="glass-card p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base sm:text-lg font-semibold text-[#FAF7FF]">
                   คืนนี้คุณอยากเข้ามาในบทบาทไหน?
                 </h2>
+                {activeRooms > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D6C2FF]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#D6C2FF] tabular-nums">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D6C2FF]" />
+                    กำลังคุยอยู่ {activeRooms} คู่
+                  </span>
+                )}
               </div>
 
               {/* Role Selection Cards */}
@@ -117,31 +132,28 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSelectedRole('venter')}
-                  className={`flex items-start gap-3.5 rounded-2xl border p-3.5 sm:p-4 text-left transition duration-200 cursor-pointer ${
+                  className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition duration-200 cursor-pointer ${
                     selectedRole === 'venter'
                       ? 'border-[#D6C2FF]/75 bg-gradient-to-br from-[#D6C2FF]/18 to-[#58468C]/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_28px_-8px_rgba(214,194,255,0.25)]'
                       : 'glass-subcard hover:border-[#C8B6FF]/30'
                   }`}
                 >
-                  <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D6C2FF]/20 text-[#D6C2FF]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D6C2FF]/20 text-[#D6C2FF]">
                     <Icon icon="solar:user-speak-rounded-bold-duotone" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm sm:text-base font-semibold text-[#FAF7FF]">
-                          อยากระบาย
-                        </span>
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#DCD2F5]">
-                          Venter
-                        </span>
-                      </div>
-                      <span className="rounded-full bg-[#D6C2FF]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#D6C2FF] tabular-nums">
-                        รอคิว {queueCounts.venters}
+                      <span className="text-sm sm:text-base font-semibold text-[#FAF7FF]">
+                        อยากระบาย
                       </span>
+                      {queueCounts.venters > 0 && (
+                        <span className="rounded-full bg-[#D6C2FF]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#D6C2FF] tabular-nums">
+                          รอคุย {queueCounts.venters} คน
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[#DCD2F5]">
-                      เล่าเรื่องหนักใจในพื้นที่นิรนามแบบ 1 ต่อ 1 โดยไม่มีการบันทึกประวัติ
+                      เล่าเรื่องหนักใจแบบนิรนาม 1 ต่อ 1 ไม่มีการบันทึกประวัติ
                     </p>
                   </div>
                 </button>
@@ -149,28 +161,25 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setSelectedRole('listener')}
-                  className={`flex items-start gap-3.5 rounded-2xl border p-3.5 sm:p-4 text-left transition duration-200 cursor-pointer ${
+                  className={`flex items-start gap-3 rounded-2xl border p-3.5 text-left transition duration-200 cursor-pointer ${
                     selectedRole === 'listener'
                       ? 'border-[#F2B5D4]/75 bg-gradient-to-br from-[#F2B5D4]/20 to-[#58468C]/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_28px_-8px_rgba(242,181,212,0.28)]'
                       : 'glass-subcard hover:border-[#C8B6FF]/30'
                   }`}
                 >
-                  <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F2B5D4]/20 text-[#F2B5D4]">
                     <Icon icon="solar:headphones-round-sound-bold-duotone" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm sm:text-base font-semibold text-[#FAF7FF]">
-                          พร้อมรับฟัง
-                        </span>
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#DCD2F5]">
-                          Listener
-                        </span>
-                      </div>
-                      <span className="rounded-full bg-[#F2B5D4]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#F2B5D4] tabular-nums">
-                        รอคิว {queueCounts.listeners}
+                      <span className="text-sm sm:text-base font-semibold text-[#FAF7FF]">
+                        พร้อมรับฟัง
                       </span>
+                      {queueCounts.listeners > 0 && (
+                        <span className="rounded-full bg-[#F2B5D4]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F2B5D4] tabular-nums">
+                          รอรับฟัง {queueCounts.listeners} คน
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[#DCD2F5]">
                       ส่งต่อความอบอุ่นด้วยการเป็นเพื่อนรับฟังอย่างเข้าใจและไม่ตัดสิน
@@ -215,8 +224,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Primary & Secondary Action Buttons */}
-              <div className="space-y-2.5 pt-0.5">
+              {/* Primary Action + Quiet Secondary Action */}
+              <div className="space-y-2 pt-0.5">
                 <button
                   type="button"
                   onClick={handleStartChat}
@@ -228,22 +237,22 @@ export default function HomePage() {
                       ? 'กลับเข้าห้องสนทนาที่คุยค้างอยู่'
                       : selectedRole === 'listener'
                         ? 'เริ่มจับคู่ในฐานะผู้รับฟัง'
-                        : 'แชทเลย (จับคู่อัตโนมัติ)'}
+                        : 'เริ่มแชทเลย'}
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setVoidModalOpen(true)}
-                  className="btn-rose w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs text-[#DCD2F5] transition hover:bg-white/6 hover:text-[#FAF7FF] cursor-pointer"
                 >
                   <Icon icon="solar:balloon-bold-duotone" className="h-4 w-4 text-[#F2B5D4] shrink-0" />
-                  <span>ลอง ปล่อยลอยฟ้า (Vent to the Void)</span>
+                  <span>หรือลองปล่อยลอยฟ้าคนเดียว (ไม่ต้องจับคู่)</span>
                 </button>
               </div>
 
               {/* Trust Footnote */}
-              <div className="flex items-center justify-center gap-2 border-t border-[#C8B6FF]/12 pt-3.5 text-[11px] sm:text-xs text-[#DCD2F5] text-center">
+              <div className="flex items-center justify-center gap-2 border-t border-[#C8B6FF]/12 pt-3 text-[11px] sm:text-xs text-[#DCD2F5] text-center">
                 <Icon icon="solar:shield-check-bold-duotone" className="h-4 w-4 text-[#D6C2FF] shrink-0" />
                 <span>ไม่ต้องสมัครสมาชิก · ปกปิดตัวตน 100% · ปิดห้องแล้วข้อความหายถาวร</span>
               </div>
