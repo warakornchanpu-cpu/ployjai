@@ -417,7 +417,7 @@ export default function ChatRoomPage() {
             if (msg.sender === 'system') {
               return (
                 <div key={msg.id} className="chat-msg-enter my-0.5 flex justify-center">
-                  <div className="max-w-full rounded-2xl sm:rounded-full border border-white/12 bg-[#2E2256]/70 px-3.5 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5] backdrop-blur-md">
+                  <div className="max-w-full rounded-2xl sm:rounded-full border border-white/12 bg-[#2E2256]/88 px-3.5 py-1.5 text-center text-[11px] sm:text-xs text-[#DCD2F5]">
                     {msg.text}
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export default function ChatRoomPage() {
                   className={`max-w-[88%] sm:max-w-[74%] lg:max-w-[64%] rounded-[20px] px-4 py-2.5 sm:py-3 text-sm leading-relaxed shadow-md ${
                     isMe
                       ? 'rounded-br-md bg-[#D6C2FF] text-[#2E2256] font-medium shadow-[0_4px_18px_rgba(214,194,255,0.2)]'
-                      : 'rounded-bl-md border border-white/14 bg-[#47367A]/80 text-[#FAF7FF] backdrop-blur-md'
+                      : 'rounded-bl-md border border-white/14 bg-[#47367A]/92 text-[#FAF7FF]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>
