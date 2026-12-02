@@ -6,6 +6,36 @@ import Footer from '../components/Footer';
 
 const ACCOUNT_NUMBER = '186-8-75549-7';
 
+function KBankLogo() {
+  return (
+    <svg
+      viewBox="0 0 44 44"
+      className="h-11 w-11 shrink-0 rounded-xl shadow-[0_6px_16px_rgba(19,143,45,0.38)]"
+      role="img"
+      aria-label="โลโก้ธนาคารกสิกรไทย K+"
+    >
+      <defs>
+        <linearGradient id="kbankBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#19A936" />
+          <stop offset="100%" stopColor="#0E7322" />
+        </linearGradient>
+      </defs>
+      <rect width="44" height="44" rx="11" fill="url(#kbankBg)" />
+      <rect x="0.75" y="0.75" width="42.5" height="42.5" rx="10.25" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+      {/* Bold geometric K */}
+      <path
+        d="M11 12.5h4.2v8.2l7.2-8.2h5.2l-7.9 8.9 8.5 10.1h-5.4l-6.4-7.8-1.2 1.3v6.5H11V12.5z"
+        fill="#FFFFFF"
+      />
+      {/* Signature K+ Plus Accent */}
+      <path
+        d="M31.6 14.2h2.6v3.6h3.6v2.6h-3.6V24h-2.6v-3.6H28v-2.6h3.6v-3.6z"
+        fill="#A7F3B8"
+      />
+    </svg>
+  );
+}
+
 const TRANSPARENCY_ITEMS = [
   { icon: 'solar:shield-check-bold-duotone', text: 'ค่าเช่าเซิร์ฟเวอร์ & ฐานข้อมูล' },
   { icon: 'solar:stars-minimalistic-bold-duotone', text: 'ค่าต่ออายุโดเมนรายปี' },
@@ -50,13 +80,11 @@ export default function SupportUsPage() {
             {/* Left: Bank Details & Transparency */}
             <div className="space-y-5 md:col-span-7">
               {/* Bank Identity */}
-              <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-[#2B2050]/75 px-4 py-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#138F2D] text-xs font-bold text-white shadow-sm">
-                  K+
-                </span>
+              <div className="inline-flex items-center gap-3.5 rounded-2xl border border-white/12 bg-[#2B2050]/75 px-4 py-2.5">
+                <KBankLogo />
                 <div>
-                  <div className="text-sm font-semibold text-[#FAF7FF]">ธนาคารกสิกรไทย</div>
-                  <div className="text-xs text-[#DCD2F5]">บัญชีออมทรัพย์ · Kasikornbank</div>
+                  <div className="text-sm sm:text-base font-semibold text-[#FAF7FF]">ธนาคารกสิกรไทย</div>
+                  <div className="text-xs text-[#DCD2F5]">บัญชีออมทรัพย์ · K PLUS / PromptPay</div>
                 </div>
               </div>
 
@@ -107,18 +135,24 @@ export default function SupportUsPage() {
               </div>
             </div>
 
-            {/* Right: PromptPay QR Spotlight + Save QR Button (essential for mobile banking apps) */}
+            {/* Right: Tightly-Fitted High-Contrast PromptPay QR for Effortless Scanning */}
             <div className="flex flex-col items-center justify-center rounded-3xl border border-white/14 bg-gradient-to-b from-[#3A2B68]/75 to-[#261B49]/90 p-5 text-center md:col-span-5">
-              <div className="mb-3.5 overflow-hidden rounded-2xl bg-white p-2 shadow-[0_14px_34px_rgba(14,8,34,0.48)]">
-                <img
-                  src={`${import.meta.env.BASE_URL}promptpay-qr.jpg`}
-                  alt="PromptPay QR ธนาคารกสิกรไทย นาย วรากร จันทร์ภู่"
-                  className="w-44 sm:w-48 h-auto rounded-xl object-contain"
-                />
+              <div className="mb-3.5 w-full max-w-[248px] overflow-hidden rounded-2xl bg-white shadow-[0_14px_34px_rgba(14,8,34,0.48)]">
+                <div className="flex items-center justify-center gap-1.5 bg-[#113F67] px-3 py-2 text-[11px] font-semibold tracking-wide text-white">
+                  <span className="inline-block h-2 w-2 rounded-xs bg-[#2AC79B]" aria-hidden="true" />
+                  <span>THAI QR PAYMENT · PromptPay</span>
+                </div>
+                <div className="p-3">
+                  <img
+                    src={`${import.meta.env.BASE_URL}promptpay-qr-scan.png`}
+                    alt="PromptPay QR ธนาคารกสิกรไทย นาย วรากร จันทร์ภู่"
+                    className="mx-auto aspect-square w-full max-w-[216px] object-contain"
+                  />
+                </div>
               </div>
 
               <p className="text-xs font-medium text-[#FAF7FF]">สแกนได้ทุกแอปธนาคาร</p>
-              <p className="mt-0.5 text-[11px] text-[#DCD2F5]/85">รองรับ PromptPay ทุกธนาคารในไทย</p>
+              <p className="mt-0.5 text-[11px] text-[#DCD2F5]/85">นาย วรากร จันทร์ภู่ · 186-8-75549-7</p>
 
               <a
                 href={`${import.meta.env.BASE_URL}promptpay-qr.jpg`}
