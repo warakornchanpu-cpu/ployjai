@@ -48,6 +48,7 @@ $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigins = array_map('trim', explode(',', $cfg['allowed_origins']));
 if ($origin && in_array($origin, $allowedOrigins, true)) {
     header("Access-Control-Allow-Origin: {$origin}");
+    header('Vary: Origin');
     header('Access-Control-Allow-Credentials: true');
     header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Client-Id, X-Device-Id');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -739,7 +740,7 @@ try {
     send_json(503, [
         'ok' => false,
         'error' => 'DB_CONNECTION_ERROR',
-        'hint' => 'กรุณาเปิด MySQL ใน XAMPP Control Panel (127.0.0.1:3306)',
+        'hint' => 'ระบบฐานข้อมูลขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง',
     ]);
 } catch (Throwable $e) {
     send_json(500, ['ok' => false, 'error' => 'INTERNAL_ERROR']);

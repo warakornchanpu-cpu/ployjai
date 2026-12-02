@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 
 const ADMIN_TOKEN_KEY = 'ploijai_admin_passcode';
-const API_BASE =
-  typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '';
+const API_BASE = (
+  import.meta.env.VITE_API_BASE ||
+  (typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '')
+).replace(/\/$/, '');
 
 export default function AdminPage() {
   const [passcode, setPasscode] = useState(() => sessionStorage.getItem(ADMIN_TOKEN_KEY) || '');
