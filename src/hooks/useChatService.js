@@ -485,6 +485,58 @@ export function useChatService({ onMatched } = {}) {
     [apiFetch, session?.closedPermanently, session?.partnerLeft, session?.roomId]
   );
 
+  const getVoiceUrl = useCallback((roomId, voiceId) => {
+    if (!roomId || !voiceId) return '';
+    return `${API_BASE}/api/chat/voice?roomId=${encodeURIComponent(roomId)}&id=${encodeURIComponent(
+      voiceId
+    )}&clientId=${encodeURIComponent(clientIdRef.current)}`;
+  }, []);
+
+  const sendVoiceNote = useCallback(
+    async (blob, durationSec = 1) => {
+      const roomId = session?.roomId;
+      if (!blob || !roomId || session?.closedPermanently || session?.partnerLeft) {
+        return { ok: false, error: 'INVALID_STATE' };
+      }
+      if (blob.size > 358400) {
+        return { ok: false, error: 'AUDIO_TOO_LARGE' };
+      }
+
+      if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+      const form = new FormData();
+      form.append('roomId', roomId);
+      form.append('durationSec', String(Math.max(1, Math.min(30, Math.round(durationSec)))));
+      form.append('audio', blob, 'voice.webm');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat/voice`, {
+          method: 'POST',
+          headers: {
+            'X-Client-Id': clientIdRef.current,
+            'X-Device-Id': deviceIdRef.current,
+          },
+          body: form,
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: 'INVALID_RESPONSE' }));
+        if (res.ok && data.ok && data.message) {
+          const msg = data.message;
+          if (msg.numericId && msg.numericId > lastMsgIdRef.current) {
+            lastMsgIdRef.current = msg.numericId;
+          }
+          setSession((prev) => {
+            if (!prev || prev.messages.some((m) => m.id === msg.id)) return prev;
+            return { ...prev, messages: [...prev.messages, msg] };
+          });
+          return { ok: true, message: msg };
+        }
+        return { ok: false, error: data.error || 'VOICE_SEND_FAILED' };
+      } catch {
+        return { ok: false, error: 'OFFLINE' };
+      }
+    },
+    [session?.closedPermanently, session?.partnerLeft, session?.roomId]
+  );
+
   const sendEmpathy = useCallback(
     async (actionId) => {
       const roomId = session?.roomId;
@@ -585,6 +637,8 @@ export function useChatService({ onMatched } = {}) {
     cancelQueue,
     notifyTyping,
     sendMessage,
+    sendVoiceNote,
+    getVoiceUrl,
     sendEmpathy,
     reportPartner,
     closeRoom,

@@ -37,6 +37,9 @@ export default function ChatRoomPage() {
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSec, setRecordSec] = useState(0);
+  const [isUploadingVoice, setIsUploadingVoice] = useState(false);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [hasReported, setHasReported] = useState(false);
@@ -51,6 +54,17 @@ export default function ChatRoomPage() {
   const textareaRef = useRef(null);
   const reportModalRef = useRef(null);
   const exitModalRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const mediaStreamRef = useRef(null);
+  const recordChunksRef = useRef([]);
+  const recordTimerRef = useRef(null);
+  const recordStartAtRef = useRef(0);
+  const shouldSendVoiceRef = useRef(false);
+
+  const canRecordVoice =
+    typeof window !== 'undefined' &&
+    typeof window.MediaRecorder !== 'undefined' &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
 
   useFocusTrap(reportModalOpen, reportModalRef);
   useFocusTrap(confirmExitOpen, exitModalRef);
@@ -68,6 +82,8 @@ export default function ChatRoomPage() {
     reportReasons,
     notifyTyping,
     sendMessage,
+    sendVoiceNote,
+    getVoiceUrl,
     sendEmpathy,
     reportPartner,
     closeRoom,
@@ -112,6 +128,19 @@ export default function ChatRoomPage() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [reportModalOpen, confirmExitOpen]);
+
+  useEffect(() => {
+    return () => {
+      shouldSendVoiceRef.current = false;
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try { mediaRecorderRef.current.stop(); } catch {}
+      }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      }
+    };
+  }, []);
 
   if (!rejoinChecked) {
     return (
@@ -247,7 +276,96 @@ export default function ChatRoomPage() {
     });
   };
 
+  const stopRecording = (shouldSend = true) => {
+    shouldSendVoiceRef.current = shouldSend;
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    setIsRecording(false);
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    } else if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+  };
+
+  const startRecording = async () => {
+    if (!canRecordVoice || isRecording || isUploadingVoice || isEnded || !socketConnected) return;
+    setSendError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      const preferred = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus',
+      ].find((t) => window.MediaRecorder.isTypeSupported?.(t));
+
+      const recorder = new window.MediaRecorder(
+        stream,
+        preferred ? { mimeType: preferred, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }
+      );
+      mediaRecorderRef.current = recorder;
+      recordChunksRef.current = [];
+      shouldSendVoiceRef.current = true;
+      recordStartAtRef.current = Date.now();
+      setRecordSec(0);
+      setIsRecording(true);
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordChunksRef.current.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        const elapsed = Math.max(1, Math.min(30, Math.round((Date.now() - recordStartAtRef.current) / 1000)));
+        const chunks = recordChunksRef.current;
+        recordChunksRef.current = [];
+        if (mediaStreamRef.current) {
+          mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+          mediaStreamRef.current = null;
+        }
+        if (!shouldSendVoiceRef.current || chunks.length === 0) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || preferred || 'audio/webm' });
+        if (blob.size < 200) return;
+
+        setIsUploadingVoice(true);
+        isNearBottomRef.current = true;
+        try {
+          const res = await sendVoiceNote(blob, elapsed);
+          if (!res?.ok) {
+            setSendError(
+              res?.error === 'AUDIO_TOO_LARGE'
+                ? 'ไฟล์เสียงใหญ่เกินกำหนด กรุณาอัดให้สั้นลงเล็กน้อย'
+                : res?.error === 'RATE_LIMITED'
+                  ? 'ส่งข้อความเสียงเร็วเกินไป กรุณารอสัก 5 วินาทีครับ'
+                  : 'ส่งข้อความเสียงไม่สำเร็จ กรุณาลองอีกครั้ง'
+            );
+          }
+        } finally {
+          setIsUploadingVoice(false);
+        }
+      };
+
+      recorder.start(250);
+      recordTimerRef.current = setInterval(() => {
+        const sec = Math.floor((Date.now() - recordStartAtRef.current) / 1000);
+        setRecordSec(sec);
+        if (sec >= 30) {
+          stopRecording(true);
+        }
+      }, 250);
+    } catch {
+      setSendError('ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณาอนุญาตสิทธิ์ไมโครโฟนในเบราว์เซอร์');
+    }
+  };
+
   const handleConfirmClose = () => {
+    stopRecording(false);
     setConfirmExitOpen(false);
     setPostChatOpen(true);
     closeRoom();
@@ -455,7 +573,30 @@ export default function ChatRoomPage() {
                       : 'rounded-bl-[6px] border border-white/14 bg-[#443375]/92 text-[#FAF7FF] shadow-[0_6px_18px_-8px_rgba(16,10,38,0.45)]'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                  {msg.isVoice ? (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] opacity-85">
+                        <span className="inline-flex items-center gap-1 font-medium">
+                          <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 1 0 10 0Z" />
+                          </svg>
+                          <span>ข้อความเสียง</span>
+                        </span>
+                        <span className="tabular-nums">
+                          0:{String(msg.durationSec || 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <audio
+                        controls
+                        preload="metadata"
+                        controlsList="nodownload noplaybackrate"
+                        src={getVoiceUrl(session.roomId, msg.voiceId)}
+                        className="h-9 w-52 sm:w-60 max-w-full"
+                      />
+                    </div>
+                  ) : (
+                    <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                  )}
                 </div>
                 <span className="mt-1 px-1.5 text-[10px] text-[#DCD2F5]/65 tabular-nums">
                   {msg.timestamp}
@@ -555,37 +696,81 @@ export default function ChatRoomPage() {
                 </p>
               )}
 
-              <form
-                onSubmit={handleSubmit}
-                className="flex items-end gap-2 rounded-[26px] border border-white/15 bg-[#3D2E6B]/85 p-1.5 pl-4 transition focus-within:border-[#D6C2FF]/65 focus-within:shadow-[0_0_0_3px_rgba(214,194,255,0.14)]"
-              >
-                <div className="relative min-w-0 flex-1 py-1.5">
-                  <textarea
-                    ref={textareaRef}
-                    rows={1}
-                    value={draft}
-                    onChange={handleDraftChange}
-                    onKeyDown={handleTextareaKeyDown}
-                    maxLength={1000}
-                    placeholder="พิมพ์ความในใจของคุณตรงนี้..."
-                    className="block max-h-32 w-full resize-none bg-transparent text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/60 outline-none"
-                  />
-                  {draft.length > 800 && (
-                    <span className="pointer-events-none absolute right-1 bottom-0.5 text-[10px] text-[#DCD2F5]/75 tabular-nums">
-                      {draft.length}/1000
+              {isRecording ? (
+                <div className="flex items-center justify-between gap-2 rounded-[26px] border border-[#FF8FA3]/55 bg-[#3D2E6B]/95 px-4 py-2 shadow-[0_0_0_3px_rgba(255,143,163,0.14)]">
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#FAF7FF]">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#FF8FA3] animate-ping" />
+                    <span className="font-medium">กำลังอัดเสียง</span>
+                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs tabular-nums text-[#F2B5D4]">
+                      0:{String(recordSec).padStart(2, '0')} / 0:30
                     </span>
-                  )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => stopRecording(false)}
+                      className="inline-flex h-9 items-center rounded-full border border-white/15 bg-white/8 px-3.5 text-xs text-[#DCD2F5] transition hover:bg-white/15 hover:text-[#FAF7FF] cursor-pointer"
+                    >
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stopRecording(true)}
+                      className="btn-mint inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                    >
+                      <span>ส่งเสียง</span>
+                      <Icon icon="solar:plain-2-bold-duotone" className="h-3.5 w-3.5 shrink-0" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="submit"
-                  disabled={!draft.trim() || isSending || !socketConnected}
-                  aria-label="ส่งข้อความ"
-                  className="btn-mint shrink-0 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs sm:text-sm font-semibold disabled:opacity-40 cursor-pointer"
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  className="flex items-end gap-1.5 sm:gap-2 rounded-[26px] border border-white/15 bg-[#3D2E6B]/85 p-1.5 pl-4 transition focus-within:border-[#D6C2FF]/65 focus-within:shadow-[0_0_0_3px_rgba(214,194,255,0.14)]"
                 >
-                  <span>ส่ง</span>
-                  <Icon icon="solar:plain-2-bold-duotone" className="h-4 w-4 shrink-0" />
-                </button>
-              </form>
+                  <div className="relative min-w-0 flex-1 py-1.5">
+                    <textarea
+                      ref={textareaRef}
+                      rows={1}
+                      value={draft}
+                      onChange={handleDraftChange}
+                      onKeyDown={handleTextareaKeyDown}
+                      maxLength={1000}
+                      placeholder={isUploadingVoice ? 'กำลังส่งข้อความเสียง...' : 'พิมพ์ความในใจของคุณตรงนี้...'}
+                      disabled={isUploadingVoice}
+                      className="block max-h-32 w-full resize-none bg-transparent text-base sm:text-sm text-[#FAF7FF] placeholder-[#DCD2F5]/60 outline-none disabled:opacity-60"
+                    />
+                    {draft.length > 800 && (
+                      <span className="pointer-events-none absolute right-1 bottom-0.5 text-[10px] text-[#DCD2F5]/75 tabular-nums">
+                        {draft.length}/1000
+                      </span>
+                    )}
+                  </div>
+                  {canRecordVoice && (
+                    <button
+                      type="button"
+                      onClick={startRecording}
+                      disabled={isUploadingVoice || !socketConnected}
+                      aria-label="อัดข้อความเสียง (สูงสุด 30 วินาที)"
+                      title="ส่งข้อความเสียง (สูงสุด 30 วิ)"
+                      className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/8 text-[#F2B5D4] transition hover:bg-[#F2B5D4]/20 hover:text-[#FAF7FF] disabled:opacity-40 cursor-pointer"
+                    >
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="h-4.5 w-4.5" aria-hidden="true">
+                        <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 1 0 10 0Z" />
+                      </svg>
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={!draft.trim() || isSending || isUploadingVoice || !socketConnected}
+                    aria-label="ส่งข้อความ"
+                    className="btn-mint shrink-0 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-xs sm:text-sm font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    <span>ส่ง</span>
+                    <Icon icon="solar:plain-2-bold-duotone" className="h-4 w-4 shrink-0" />
+                  </button>
+                </form>
+              )}
             </>
           )}
         </div>

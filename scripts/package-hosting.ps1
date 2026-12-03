@@ -26,8 +26,8 @@ $rootHtaccess = @"
 RewriteEngine On
 RewriteBase /
 
-# Block direct web access to PHP config, DB helper, and SQL schema files
-RewriteRule ^php-api/(config|db|schema) - [F,L]
+# Block direct web access to PHP config, DB helper, SQL schema, and ephemeral voice files
+RewriteRule ^php-api/(config|db|schema|voice_tmp) - [F,L]
 
 # Route all /api/* requests to PHP API router
 RewriteRule ^api/(.*)$ php-api/index.php [QSA,L]

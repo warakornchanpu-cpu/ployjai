@@ -93,12 +93,49 @@ function is_pair_blocked(PDO $pdo, string $a, string $b): bool {
     return (bool)$stmt->fetchColumn();
 }
 
+function voice_dir(): string {
+    $dir = __DIR__ . '/voice_tmp';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700, true);
+        @file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
+    }
+    return $dir;
+}
+
+function parse_voice_token(string $text): ?array {
+    if (!preg_match('/^voice:([a-f0-9]{24}):(webm|ogg|m4a):(\d{1,2})$/', $text, $m)) {
+        return null;
+    }
+    return ['key' => $m[1], 'ext' => $m[2], 'duration' => max(1, min(30, (int)$m[3]))];
+}
+
+function detect_audio_format(string $bytes): ?array {
+    if (strlen($bytes) < 12) return null;
+    if (str_starts_with($bytes, "\x1A\x45\xDF\xA3")) {
+        return ['ext' => 'webm', 'mime' => 'audio/webm'];
+    }
+    if (str_starts_with($bytes, 'OggS')) {
+        return ['ext' => 'ogg', 'mime' => 'audio/ogg'];
+    }
+    if (substr($bytes, 4, 4) === 'ftyp') {
+        return ['ext' => 'm4a', 'mime' => 'audio/mp4'];
+    }
+    return null;
+}
+
 function prune_stale_queues(PDO $pdo, int $staleSec): void {
     $stmt = $pdo->prepare('DELETE FROM match_queue WHERE last_seen_at < DATE_SUB(NOW(), INTERVAL ? SECOND)');
     $stmt->execute([$staleSec]);
-    // Periodically purge closed room metadata older than 24h so chat_rooms & IP hashes never grow unbounded
+    // Periodically purge closed room metadata (>24h) and orphan voice temp files (>2h)
     if (random_int(1, 20) === 1) {
         $pdo->exec("DELETE FROM chat_rooms WHERE status = 'closed' AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+        $vdir = __DIR__ . '/voice_tmp';
+        if (is_dir($vdir)) {
+            $cutoff = time() - 7200;
+            foreach (glob($vdir . '/*.{webm,ogg,m4a}', GLOB_BRACE) ?: [] as $f) {
+                if (@filemtime($f) < $cutoff) @unlink($f);
+            }
+        }
     }
 }
 
@@ -114,7 +151,16 @@ function get_queue_counts(PDO $pdo, int $staleSec): array {
 }
 
 function close_room_ephemeral(PDO $pdo, string $roomId, string $reason): void {
-    // Delete all chat messages immediately when a room closes (ephemeral privacy guarantee)
+    // Delete all ephemeral voice files and chat messages immediately when a room closes
+    $vStmt = $pdo->prepare("SELECT text FROM chat_messages WHERE room_id = ? AND empathy_id = 'voice'");
+    $vStmt->execute([$roomId]);
+    $vdir = __DIR__ . '/voice_tmp';
+    foreach ($vStmt->fetchAll(PDO::FETCH_COLUMN) as $vText) {
+        $meta = parse_voice_token((string)$vText);
+        if ($meta) {
+            @unlink($vdir . '/' . $meta['key'] . '.' . $meta['ext']);
+        }
+    }
     $pdo->prepare('DELETE FROM chat_messages WHERE room_id = ?')->execute([$roomId]);
     $pdo->prepare("UPDATE chat_rooms SET status = 'closed', closed_reason = ? WHERE room_id = ?")->execute([$reason, $roomId]);
 }
@@ -174,6 +220,19 @@ function format_message_for_viewer(array $row, string $viewerClientId, string $p
                 'color' => $act['glowColor'],
                 'label' => $act['label'],
             ] : null,
+        ];
+    }
+    if (($row['empathy_id'] ?? null) === 'voice') {
+        $meta = parse_voice_token((string)$row['text']);
+        return [
+            'id' => (string)$row['id'],
+            'numericId' => (int)$row['id'],
+            'sender' => ($row['sender_client_id'] === $viewerClientId) ? 'me' : 'partner',
+            'isVoice' => true,
+            'voiceId' => (int)$row['id'],
+            'durationSec' => $meta ? $meta['duration'] : 1,
+            'text' => 'ข้อความเสียง',
+            'timestamp' => $row['time_str'],
         ];
     }
     return [
@@ -476,6 +535,155 @@ try {
                 'timestamp' => $timeStr,
             ],
         ]);
+    }
+
+    // --- Chat: Upload Ephemeral Voice Note (max 30s / 350KB) ---
+    if ($method === 'POST' && $path === '/api/chat/voice') {
+        $clientId = get_client_id();
+        $roomId = trim((string)($_POST['roomId'] ?? ''));
+        $durationSec = max(1, min(30, (int)($_POST['durationSec'] ?? 1)));
+
+        $stmt = $pdo->prepare(
+            "SELECT * FROM chat_rooms WHERE room_id = ? AND status = 'active' AND (venter_client_id = ? OR listener_client_id = ?) LIMIT 1"
+        );
+        $stmt->execute([$roomId, $clientId, $clientId]);
+        $room = $stmt->fetch();
+        if (!$room) {
+            send_json(404, ['ok' => false, 'error' => 'ROOM_NOT_FOUND']);
+        }
+
+        // Cooldown: max 1 voice note per 5 seconds per sender
+        $rateStmt = $pdo->prepare(
+            "SELECT 1 FROM chat_messages WHERE room_id = ? AND sender_client_id = ? AND empathy_id = 'voice' AND created_at >= DATE_SUB(NOW(), INTERVAL 5 SECOND) LIMIT 1"
+        );
+        $rateStmt->execute([$roomId, $clientId]);
+        if ($rateStmt->fetchColumn()) {
+            send_json(429, ['ok' => false, 'error' => 'RATE_LIMITED']);
+        }
+
+        if (empty($_FILES['audio']) || (int)($_FILES['audio']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            send_json(400, ['ok' => false, 'error' => 'AUDIO_REQUIRED']);
+        }
+        $size = (int)($_FILES['audio']['size'] ?? 0);
+        if ($size <= 0 || $size > 358400) {
+            send_json(413, ['ok' => false, 'error' => 'AUDIO_TOO_LARGE']);
+        }
+
+        $bytes = @file_get_contents((string)$_FILES['audio']['tmp_name']);
+        if ($bytes === false || strlen($bytes) > 358400) {
+            send_json(400, ['ok' => false, 'error' => 'AUDIO_READ_FAILED']);
+        }
+
+        $fmt = detect_audio_format($bytes);
+        if (!$fmt) {
+            send_json(400, ['ok' => false, 'error' => 'INVALID_AUDIO_FORMAT']);
+        }
+
+        $vdir = voice_dir();
+        if (!is_writable($vdir)) {
+            send_json(503, ['ok' => false, 'error' => 'VOICE_STORAGE_UNAVAILABLE']);
+        }
+
+        $voiceKey = bin2hex(random_bytes(12));
+        $destPath = $vdir . '/' . $voiceKey . '.' . $fmt['ext'];
+        if (@file_put_contents($destPath, $bytes, LOCK_EX) === false) {
+            send_json(500, ['ok' => false, 'error' => 'VOICE_WRITE_FAILED']);
+        }
+        @chmod($destPath, 0600);
+
+        $tokenText = sprintf('voice:%s:%s:%d', $voiceKey, $fmt['ext'], $durationSec);
+        $timeStr = thai_time_now();
+        $pdo->prepare(
+            "INSERT INTO chat_messages (room_id, sender_client_id, kind, empathy_id, text, time_str) VALUES (?, ?, 'chat', 'voice', ?, ?)"
+        )->execute([$roomId, $clientId, $tokenText, $timeStr]);
+        $msgId = (int)$pdo->lastInsertId();
+
+        $typingCol = ($room['venter_client_id'] === $clientId) ? 'venter_typing_until' : 'listener_typing_until';
+        $pdo->prepare("UPDATE chat_rooms SET {$typingCol} = NULL WHERE room_id = ?")->execute([$roomId]);
+
+        send_json(200, [
+            'ok' => true,
+            'message' => [
+                'id' => (string)$msgId,
+                'numericId' => $msgId,
+                'sender' => 'me',
+                'isVoice' => true,
+                'voiceId' => $msgId,
+                'durationSec' => $durationSec,
+                'text' => 'ข้อความเสียง',
+                'timestamp' => $timeStr,
+            ],
+        ]);
+    }
+
+    // --- Chat: Stream Ephemeral Voice Note (active room participants only) ---
+    if ($method === 'GET' && $path === '/api/chat/voice') {
+        $clientId = get_client_id();
+        $roomId = trim((string)($_GET['roomId'] ?? ''));
+        $msgId = (int)($_GET['id'] ?? 0);
+
+        if ($roomId === '' || $msgId <= 0) {
+            send_json(400, ['ok' => false, 'error' => 'INVALID_PARAMS']);
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT m.text FROM chat_messages m
+             INNER JOIN chat_rooms r ON r.room_id = m.room_id
+             WHERE m.id = ? AND m.room_id = ? AND m.empathy_id = 'voice'
+               AND r.status = 'active' AND (r.venter_client_id = ? OR r.listener_client_id = ?)
+             LIMIT 1"
+        );
+        $stmt->execute([$msgId, $roomId, $clientId, $clientId]);
+        $vText = $stmt->fetchColumn();
+        if (!$vText) {
+            send_json(404, ['ok' => false, 'error' => 'VOICE_NOT_FOUND']);
+        }
+
+        $meta = parse_voice_token((string)$vText);
+        if (!$meta) {
+            send_json(404, ['ok' => false, 'error' => 'VOICE_NOT_FOUND']);
+        }
+
+        $filePath = __DIR__ . '/voice_tmp/' . $meta['key'] . '.' . $meta['ext'];
+        if (!is_file($filePath)) {
+            send_json(404, ['ok' => false, 'error' => 'VOICE_EXPIRED']);
+        }
+
+        $mimeMap = ['webm' => 'audio/webm', 'ogg' => 'audio/ogg', 'm4a' => 'audio/mp4'];
+        $mime = $mimeMap[$meta['ext']] ?? 'application/octet-stream';
+        $fileSize = (int)filesize($filePath);
+
+        header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store');
+        header('Accept-Ranges: bytes');
+
+        $range = $_SERVER['HTTP_RANGE'] ?? '';
+        if (preg_match('/bytes=(\d+)-(\d*)/', $range, $rm)) {
+            $start = (int)$rm[1];
+            $end = $rm[2] !== '' ? min((int)$rm[2], $fileSize - 1) : ($fileSize - 1);
+            if ($start > $end || $start >= $fileSize) {
+                http_response_code(416);
+                header("Content-Range: bytes */{$fileSize}");
+                exit;
+            }
+            $len = $end - $start + 1;
+            http_response_code(206);
+            header("Content-Range: bytes {$start}-{$end}/{$fileSize}");
+            header('Content-Length: ' . $len);
+            $fp = fopen($filePath, 'rb');
+            if ($fp) {
+                fseek($fp, $start);
+                echo fread($fp, $len);
+                fclose($fp);
+            }
+            exit;
+        }
+
+        http_response_code(200);
+        header('Content-Length: ' . $fileSize);
+        readfile($filePath);
+        exit;
     }
 
     // --- Chat: Typing Heartbeat ---
