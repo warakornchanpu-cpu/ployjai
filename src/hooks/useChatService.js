@@ -503,10 +503,11 @@ export function useChatService({ onMatched } = {}) {
       }
 
       if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+      const ext = blob.type?.includes('mp4') ? 'm4a' : blob.type?.includes('ogg') ? 'ogg' : 'webm';
       const form = new FormData();
       form.append('roomId', roomId);
       form.append('durationSec', String(Math.max(1, Math.min(30, Math.round(durationSec)))));
-      form.append('audio', blob, 'voice.webm');
+      form.append('audio', blob, `voice.${ext}`);
 
       try {
         const res = await fetch(`${API_BASE}/api/chat/voice`, {

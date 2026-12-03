@@ -129,6 +129,25 @@ export default function ChatRoomPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [reportModalOpen, confirmExitOpen]);
 
+  const isEnded = Boolean(session?.partnerLeft);
+
+  // Immediately stop microphone recording if partner closes the room mid-recording
+  useEffect(() => {
+    if (!isEnded) return;
+    shouldSendVoiceRef.current = false;
+    if (recordTimerRef.current) {
+      clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    setIsRecording(false);
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try { mediaRecorderRef.current.stop(); } catch {}
+    } else if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+  }, [isEnded]);
+
   useEffect(() => {
     return () => {
       shouldSendVoiceRef.current = false;
@@ -220,7 +239,6 @@ export default function ChatRoomPage() {
     return <Navigate to="/prechat" replace />;
   }
 
-  const isEnded = Boolean(session.partnerLeft);
   const isReconnecting = !isEnded && session.connectionStatus === 'reconnecting';
 
   const handleDraftChange = (e) => {
@@ -306,10 +324,16 @@ export default function ChatRoomPage() {
         'audio/ogg;codecs=opus',
       ].find((t) => window.MediaRecorder.isTypeSupported?.(t));
 
-      const recorder = new window.MediaRecorder(
-        stream,
-        preferred ? { mimeType: preferred, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }
-      );
+      let recorder;
+      try {
+        recorder = new window.MediaRecorder(
+          stream,
+          preferred ? { mimeType: preferred, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }
+        );
+      } catch {
+        // Fallback for older iOS Safari builds that reject audioBitsPerSecond or specific mimeType options
+        recorder = preferred ? new window.MediaRecorder(stream, { mimeType: preferred }) : new window.MediaRecorder(stream);
+      }
       mediaRecorderRef.current = recorder;
       recordChunksRef.current = [];
       shouldSendVoiceRef.current = true;
@@ -329,9 +353,12 @@ export default function ChatRoomPage() {
           mediaStreamRef.current.getTracks().forEach((t) => t.stop());
           mediaStreamRef.current = null;
         }
-        if (!shouldSendVoiceRef.current || chunks.length === 0) return;
+        if (!shouldSendVoiceRef.current) return;
         const blob = new Blob(chunks, { type: recorder.mimeType || preferred || 'audio/webm' });
-        if (blob.size < 200) return;
+        if (chunks.length === 0 || blob.size < 200) {
+          setSendError('ข้อความเสียงสั้นเกินไป ลองอัดอย่างน้อย 1 วินาทีนะ');
+          return;
+        }
 
         setIsUploadingVoice(true);
         isNearBottomRef.current = true;
@@ -351,7 +378,8 @@ export default function ChatRoomPage() {
         }
       };
 
-      recorder.start(250);
+      // Omit timeslice so iOS Safari (MP4) and Chrome (WebM) write complete container headers on stop()
+      recorder.start();
       recordTimerRef.current = setInterval(() => {
         const sec = Math.floor((Date.now() - recordStartAtRef.current) / 1000);
         setRecordSec(sec);
@@ -373,6 +401,7 @@ export default function ChatRoomPage() {
 
   const handleReportSubmit = async (e) => {
     e.preventDefault();
+    stopRecording(false);
     await reportPartner(reportReason, reportNote);
     setHasReported(true);
     setReportModalOpen(false);

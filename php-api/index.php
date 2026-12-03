@@ -593,10 +593,15 @@ try {
 
         $tokenText = sprintf('voice:%s:%s:%d', $voiceKey, $fmt['ext'], $durationSec);
         $timeStr = thai_time_now();
-        $pdo->prepare(
-            "INSERT INTO chat_messages (room_id, sender_client_id, kind, empathy_id, text, time_str) VALUES (?, ?, 'chat', 'voice', ?, ?)"
-        )->execute([$roomId, $clientId, $tokenText, $timeStr]);
-        $msgId = (int)$pdo->lastInsertId();
+        try {
+            $pdo->prepare(
+                "INSERT INTO chat_messages (room_id, sender_client_id, kind, empathy_id, text, time_str) VALUES (?, ?, 'chat', 'voice', ?, ?)"
+            )->execute([$roomId, $clientId, $tokenText, $timeStr]);
+            $msgId = (int)$pdo->lastInsertId();
+        } catch (Throwable $dbErr) {
+            @unlink($destPath);
+            throw $dbErr;
+        }
 
         $typingCol = ($room['venter_client_id'] === $clientId) ? 'venter_typing_until' : 'listener_typing_until';
         $pdo->prepare("UPDATE chat_rooms SET {$typingCol} = NULL WHERE room_id = ?")->execute([$roomId]);
