@@ -186,6 +186,7 @@ function build_session_view(array $room, string $viewerClientId, int $graceSec):
         'myPersona' => $myPersona,
         'partnerRole' => $partnerRole,
         'partnerPersona' => $partnerPersona,
+        'venterMood' => $room['venter_mood'] ?? null,
         'partnerConnected' => $idleSec <= 12,
         'partnerTimedOut' => $idleSec > $graceSec,
         'partnerTyping' => $partnerTyping,

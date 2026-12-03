@@ -245,6 +245,7 @@ export function useChatService({ onMatched } = {}) {
                   myPersona: view.myPersona,
                   partnerRole: view.partnerRole,
                   partnerPersona: view.partnerPersona,
+                  venterMood: view.venterMood || null,
                   connectionStatus: view.partnerConnected ? 'connected' : 'reconnecting',
                   partnerLeft: false,
                   closedPermanently: false,
