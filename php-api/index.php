@@ -269,6 +269,22 @@ function require_admin(PDO $pdo, array $cfg): void {
 }
 
 try {
+    // Serve public /api/queue/counts from a 3-second file micro-cache BEFORE opening a MySQL connection
+    if ($method === 'GET' && $path === '/api/queue/counts') {
+        $cacheFile = __DIR__ . '/voice_tmp/counts_cache.json';
+        if (is_file($cacheFile) && (time() - (int)@filemtime($cacheFile)) < 3) {
+            $cached = @file_get_contents($cacheFile);
+            if ($cached !== false && $cached !== '') {
+                http_response_code(200);
+                header('Content-Type: application/json; charset=utf-8');
+                header('X-Content-Type-Options: nosniff');
+                header('Cache-Control: no-store');
+                echo $cached;
+                exit;
+            }
+        }
+    }
+
     $pdo = get_pdo();
 
     // --- Health Check ---
@@ -285,14 +301,19 @@ try {
         ]);
     }
 
-    // --- Queue Counts (Public for HomePage badges) ---
+    // --- Queue Counts (Public for HomePage badges, cached 3s to save DB connections) ---
     if ($method === 'GET' && $path === '/api/queue/counts') {
         $activeRooms = (int)$pdo->query("SELECT COUNT(*) FROM chat_rooms WHERE status = 'active'")->fetchColumn();
-        send_json(200, [
+        $payload = [
             'ok' => true,
             'counts' => get_queue_counts($pdo, $cfg['queue_stale_sec']),
             'activeRooms' => $activeRooms,
-        ]);
+        ];
+        $vdir = voice_dir();
+        if (is_writable($vdir)) {
+            @file_put_contents($vdir . '/counts_cache.json', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        }
+        send_json(200, $payload);
     }
 
     // --- Queue Join (FIFO Transactional Matchmaking) ---
