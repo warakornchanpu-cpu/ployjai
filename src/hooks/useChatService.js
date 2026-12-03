@@ -303,9 +303,9 @@ export function useChatService({ onMatched } = {}) {
           timerId = setTimeout(runPoll, 0);
         } else {
           const fast = Boolean(activeRoomIdRef.current || queueStateRef.current === 'queuing');
-          // Pause idle 5s queue-count polling while tab is hidden to save battery & Shared Hosting CPU
+          // Pause idle 6s queue-count polling while tab is hidden to save battery & Shared Hosting CPU
           if (fast || typeof document === 'undefined' || !document.hidden) {
-            timerId = setTimeout(runPoll, fast ? 1100 : 5000);
+            timerId = setTimeout(runPoll, fast ? 2000 : 6000);
           }
         }
       }
