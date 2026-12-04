@@ -39,7 +39,7 @@ ployjai/
 │   ├── index.php            # REST API ทั้งหมด (Queue, Match, Chat, Voice, Report, Admin)
 │   ├── db.php               # เชื่อมต่อ MySQL + Retry อัตโนมัติ
 │   ├── config.php           # โหลดค่าตั้งค่าจาก config.local.php / Environment
-│   ├── config.example.php   # ตัวอย่างไฟล์ตั้งค่าฐานข้อมูลและรหัสแอดมิน
+│   ├── config.local.example.php # ตัวอย่างไฟล์ตั้งค่าฐานข้อมูลและรหัสแอดมิน
 │   ├── schema.sql           # โครงสร้างตาราง MySQL ทั้ง 7 ตาราง
 │   └── .htaccess            # บล็อกการเข้าถึงไฟล์ config/schema/voice_tmp โดยตรง
 │
@@ -51,7 +51,7 @@ ployjai/
 ## วิธีรันบนเครื่อง (XAMPP)
 
 1. สร้างฐานข้อมูล `ploijai` ใน phpMyAdmin แล้วนำเข้าไฟล์ `php-api/schema.sql`
-2. คัดลอก `php-api/config.example.php` เป็น `php-api/config.local.php` และใส่รหัสผ่านฐานข้อมูล + `ADMIN_PASSCODE`
+2. คัดลอก `php-api/config.local.example.php` เป็น `php-api/config.local.php` และใส่รหัสผ่านฐานข้อมูล + `ADMIN_PASSCODE`
 3. รันสคริปต์:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\deploy-xampp.ps1

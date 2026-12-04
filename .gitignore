@@ -9,3 +9,5 @@ php-api/voice_tmp/
 *.zip
 .hosting-stage/
 .DS_Store
+
+docs/*.pptx

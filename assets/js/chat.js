@@ -22,7 +22,8 @@
   let myRole = null;
   let venterMood = null;
   let roomClosed = false;
-  let lastMessageCount = 0;
+  let lastMessageId = 0;
+  const renderedIds = new Set();
   let lastTypingSentAt = 0;
   let icebreakerIdx = 0;
 
@@ -182,58 +183,67 @@
     setTimeout(() => glow.remove(), 1400);
   };
 
-  const renderMessages = (messages = []) => {
-    if (!messagesEl) return;
+  const appendMessages = (messages = []) => {
+    if (!messagesEl || !messages.length) return;
     const nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
-    const prevCount = lastMessageCount;
-    lastMessageCount = messages.length;
+    const isInitial = renderedIds.size === 0;
+    const htmlParts = [];
 
-    if (messages.length > prevCount && prevCount > 0) {
-      const latest = messages[messages.length - 1];
-      if (latest.sender === 'partner') {
-        sound.playNotification('message');
-      } else if (latest.sender === 'empathy') {
-        sound.playNotification('empathy');
-        triggerEmpathyGlow(latest.glow?.color);
+    for (const m of messages) {
+      const idKey = String(m.id ?? m.numericId ?? '');
+      if (!idKey || renderedIds.has(idKey)) continue;
+      renderedIds.add(idKey);
+      const numId = Number(m.numericId || m.id || 0);
+      if (numId > lastMessageId) lastMessageId = numId;
+
+      if (!isInitial) {
+        if (m.sender === 'partner') {
+          sound.playNotification('message');
+        } else if (m.sender === 'empathy') {
+          sound.playNotification('empathy');
+          triggerEmpathyGlow(m.glow?.color);
+        }
       }
-    }
 
-    messagesEl.innerHTML = messages.map((m) => {
       if (m.sender === 'system') {
-        return `<div class="msg-row system"><div class="bubble system">${escapeHtml(m.text)}</div></div>`;
-      }
-      if (m.sender === 'empathy') {
-        return `
+        htmlParts.push(`<div class="msg-row system"><div class="bubble system">${escapeHtml(m.text)}</div></div>`);
+      } else if (m.sender === 'empathy') {
+        htmlParts.push(`
           <div class="msg-row system">
             <div class="bubble empathy">${escapeHtml(m.text)}</div>
             <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
           </div>
-        `;
-      }
-      const side = m.sender === 'me' ? 'me' : 'partner';
-      if (m.isVoice && m.voiceId) {
-        const src = getVoiceUrl(roomId, m.voiceId);
-        const dur = Number(m.durationSec || 0);
-        return `
-          <div class="msg-row ${side}">
-            <div class="bubble ${side}">
-              <div style="font-size:0.75rem;opacity:0.85;margin-bottom:0.35rem">ข้อความเสียง (${dur} วิ) · ลบทันทีเมื่อปิดห้อง</div>
-              <audio class="voice-audio" controls preload="metadata" src="${escapeHtml(src)}"></audio>
+        `);
+      } else {
+        const side = m.sender === 'me' ? 'me' : 'partner';
+        if (m.isVoice && m.voiceId) {
+          const src = getVoiceUrl(roomId, m.voiceId);
+          const dur = Number(m.durationSec || 0);
+          htmlParts.push(`
+            <div class="msg-row ${side}">
+              <div class="bubble ${side}">
+                <div style="font-size:0.75rem;opacity:0.85;margin-bottom:0.35rem">ข้อความเสียง (${dur} วิ) · ลบทันทีเมื่อปิดห้อง</div>
+                <audio class="voice-audio" controls preload="metadata" src="${escapeHtml(src)}"></audio>
+              </div>
+              <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
             </div>
-            <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
-          </div>
-        `;
+          `);
+        } else {
+          htmlParts.push(`
+            <div class="msg-row ${side}">
+              <div class="bubble ${side}">${escapeHtml(m.text)}</div>
+              <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
+            </div>
+          `);
+        }
       }
-      return `
-        <div class="msg-row ${side}">
-          <div class="bubble ${side}">${escapeHtml(m.text)}</div>
-          <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
-        </div>
-      `;
-    }).join('');
+    }
 
-    if (nearBottom || prevCount === 0) {
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (htmlParts.length) {
+      messagesEl.insertAdjacentHTML('beforeend', htmlParts.join(''));
+      if (nearBottom || isInitial) {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
     }
   };
 
@@ -268,25 +278,47 @@
   document.querySelectorAll('[data-empathy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       if (roomClosed || !roomId) return;
+      showVoiceError(null);
       const actionId = btn.dataset.empathy;
-      triggerEmpathyGlow();
-      sound.playNotification('empathy');
-      await apiFetch('/api/chat/empathy', { method: 'POST', body: { roomId, actionId } });
-      poller.trigger();
+      try {
+        const res = await apiFetch('/api/chat/empathy', { method: 'POST', body: { roomId, actionId } });
+        if (!res.ok) {
+          if (res.status === 429) showVoiceError('ส่งกำลังใจได้ทุก 3 วินาทีนะ รอสักครู่แล้วกดใหม่ได้เลย');
+          return;
+        }
+        triggerEmpathyGlow(res.data?.glow?.color);
+        sound.playNotification('empathy');
+        poller.trigger();
+      } catch {
+        showVoiceError('ไม่สามารถส่งกำลังใจได้ชั่วคราว กรุณาลองใหม่');
+      }
     });
   });
 
-  // Send text message
+  // Send text message (preserves draft if network fails or rate-limited)
   msgForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (roomClosed || !roomId || !msgInput) return;
     const text = msgInput.value.trim();
     if (!text) return;
+    showVoiceError(null);
     msgInput.value = '';
     sendBtn.disabled = true;
     try {
-      await apiFetch('/api/chat/message', { method: 'POST', body: { roomId, text } });
-      poller.trigger();
+      const res = await apiFetch('/api/chat/message', { method: 'POST', body: { roomId, text } });
+      if (!res.ok) {
+        msgInput.value = text;
+        showVoiceError(
+          res.status === 429
+            ? 'ส่งข้อความเร็วเกินไป กรุณารอสักครู่แล้วส่งใหม่อีกครั้ง'
+            : 'ส่งข้อความไม่สำเร็จ กรุณาลองส่งใหม่อีกครั้ง'
+        );
+      } else {
+        poller.trigger();
+      }
+    } catch {
+      msgInput.value = text;
+      showVoiceError('การเชื่อมต่อขัดข้องชั่วคราว ข้อความของคุณยังอยู่ในช่องพิมพ์');
     } finally {
       sendBtn.disabled = false;
       msgInput.focus();
@@ -350,9 +382,15 @@
     window.location.href = pageUrl('/');
   });
 
-  // Poller
+  // Poller (incremental afterId so >100 messages work and <audio> elements never reset)
   const poller = createPoller({
-    getUrl: () => (roomId ? `/api/poll?roomId=${encodeURIComponent(roomId)}` : '/api/poll'),
+    getUrl: () => {
+      const qs = new URLSearchParams();
+      if (roomId) qs.set('roomId', roomId);
+      if (lastMessageId > 0) qs.set('afterId', String(lastMessageId));
+      const str = qs.toString();
+      return str ? `/api/poll?${str}` : '/api/poll';
+    },
     isFast: () => !roomClosed,
     onData: (data) => {
       if (data.banned) {
@@ -378,7 +416,7 @@
         }
         if (partnerDotEl) partnerDotEl.classList.toggle('offline', !session.partnerConnected);
         syncIcebreakerLabel();
-        renderMessages(data.messages || []);
+        appendMessages(data.messages || []);
         if (typingRow) typingRow.classList.toggle('hidden', !session.partnerTyping);
         return;
       }
