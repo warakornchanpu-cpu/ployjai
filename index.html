@@ -25,34 +25,50 @@
     <div id="moderation-notice" class="alert-box hidden" style="margin-top:1.2rem" role="status"></div>
 
     <section class="hero-grid">
-      <div class="hero-copy">
+      <div class="hero-copy hero-rise">
         <div class="pill-badge">
           <span class="pulse-dot"></span>
           <span id="live-status-text">พร้อมรับฟังคุณตลอด 24 ชม.</span>
         </div>
 
-        <p id="hero-greeting" class="text-lilac" style="margin:0;font-size:0.9rem;font-weight:500">
+        <p id="hero-greeting" class="hero-greeting">
           ค่ำคืนนี้มีคนพร้อมฟังคุณเสมอ
         </p>
 
         <h1 class="hero-title">
           พื้นที่ปลอดภัยสำหรับ<br />
-          <span class="text-lilac">ระบายความในใจ</span> และรับฟัง
+          <span class="hero-accent">ระบายความในใจ</span> และรับฟัง
         </h1>
 
         <p class="hero-subtitle">
           คุยแบบนิรนาม 1 ต่อ 1 โดยไม่ต้องสมัครสมาชิก ไม่เก็บประวัติแชท ข้อความและคลิปเสียงจะถูกลบออกทันทีเมื่อปิดห้อง
         </p>
 
-        <div class="glass-card" style="padding:1.15rem;display:flex;flex-direction:column;gap:0.9rem;max-width:30rem">
-          <div style="font-size:0.82rem;color:var(--text-mist)">คืนนี้คุณอยากเข้าห้องในบทบาทไหน?</div>
+        <div class="glass-card hero-panel">
+          <div class="panel-label">คืนนี้คุณอยากเข้าห้องในบทบาทไหน?</div>
           <div class="role-row">
-            <button type="button" class="role-btn active" data-role="venter" aria-pressed="true">อยากระบาย</button>
-            <button type="button" class="role-btn" data-role="listener" aria-pressed="false">พร้อมรับฟัง</button>
+            <button type="button" class="role-btn role-card active" data-role="venter" aria-pressed="true">
+              <span class="role-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="role-card-text">
+                <strong>อยากระบาย</strong>
+                <small>วางเรื่องหนักใจลงตรงนี้</small>
+              </span>
+            </button>
+            <button type="button" class="role-btn role-card" data-role="listener" aria-pressed="false">
+              <span class="role-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </span>
+              <span class="role-card-text">
+                <strong>พร้อมรับฟัง</strong>
+                <small>อยู่เป็นเพื่อนอย่างไม่ตัดสิน</small>
+              </span>
+            </button>
           </div>
 
-          <div id="mood-row" style="display:flex;flex-direction:column;gap:0.45rem">
-            <div style="font-size:0.78rem;color:var(--text-mist)">ตอนนี้รู้สึกแบบไหนอยู่? (เลือกหรือไม่เลือกก็ได้)</div>
+          <div id="mood-row" class="mood-block">
+            <div class="panel-label-sm">ตอนนี้รู้สึกแบบไหนอยู่? (เลือกหรือไม่เลือกก็ได้)</div>
             <div class="mood-row">
               <button type="button" class="mood-chip" data-mood="เหนื่อย" aria-pressed="false">#เหนื่อย</button>
               <button type="button" class="mood-chip" data-mood="เหงา" aria-pressed="false">#เหงา</button>
@@ -60,9 +76,10 @@
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;padding-top:0.2rem">
-            <button type="button" id="start-chat-btn" class="btn-primary" style="flex:1;min-width:170px">
-              เริ่มแชทเลย
+          <div class="hero-actions">
+            <button type="button" id="start-chat-btn" class="btn-primary" style="flex:1;min-width:175px">
+              <span>เริ่มแชทเลย</span>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
             <button type="button" id="open-void-btn" class="btn-secondary">
               ปล่อยลอยฟ้า
@@ -77,29 +94,48 @@
         </div>
       </div>
 
-      <!-- Companion Cats Interactive Stage -->
-      <div class="cats-stage glass-card">
+      <!-- Companion Cats Interactive Sanctuary -->
+      <div class="cats-stage glass-card hero-rise-delay">
         <img id="cats-img" src="assets/images/lofi-cats-dark.webp" alt="แมวสองตัวนั่งมองท้องฟ้ายามค่ำคืนเป็นเพื่อนคุณ" />
         <div id="rain-overlay" class="rain-overlay hidden" aria-hidden="true"></div>
+        <div class="stage-caption" aria-hidden="true">มุมพักใจยามค่ำคืน</div>
         <div id="moon-quote" class="moon-quote hidden" role="status"></div>
-        <div class="stage-controls">
-          <button type="button" id="lamp-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดโคมไฟ">โคมไฟ</button>
-          <button type="button" id="moon-btn" class="stage-btn" title="รับข้อความปลอบใจ">พระจันทร์</button>
-          <button type="button" id="rain-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดฝนตก">ฝนตก</button>
+        <div class="stage-dock">
+          <button type="button" id="lamp-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดโคมไฟ">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            <span>โคมไฟ</span>
+          </button>
+          <button type="button" id="moon-btn" class="stage-btn" title="รับข้อความปลอบใจ">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>พระจันทร์</span>
+          </button>
+          <button type="button" id="rain-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดฝนตก">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
+            <span>ฝนตก</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <section class="features-grid" aria-label="จุดเด่นของปล่อยใจ">
+    <section class="features-grid hero-rise-late" aria-label="จุดเด่นของปล่อยใจ">
       <article class="glass-card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        </div>
         <h2>นิรนาม 100%</h2>
         <p>ไม่ต้องกรอกอีเมล เบอร์โทร หรือชื่อจริง เข้ามาคุยแล้ววางใจได้ทันที ไม่มีประวัติผูกติดตัว</p>
       </article>
       <article class="glass-card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </div>
         <h2>รับฟังอย่างไม่ตัดสิน</h2>
         <p>มีคำแนะนำการรับฟังอย่างเข้าอกเข้าใจ ปุ่มส่งกอด ตบบ่า และคำทักทายตามอารมณ์ให้เริ่มคุยง่ายขึ้น</p>
       </article>
       <article class="glass-card feature-card">
+        <div class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="m18.36 5.64-2.12 2.12"/><path d="M21 12h-3"/><path d="m18.36 18.36-2.12-2.12"/><path d="M12 21v-3"/><path d="m5.64 18.36 2.12-2.12"/><path d="M3 12h3"/><path d="m5.64 5.64 2.12 2.12"/></svg>
+        </div>
         <h2>ลบทุกอย่างเมื่อจบห้อง</h2>
         <p>ทั้งข้อความและคลิปเสียง 30 วินาทีจะถูกลบทิ้งจากระบบทันทีที่กดออกจากห้อง เพื่อความสบายใจสูงสุด</p>
       </article>
