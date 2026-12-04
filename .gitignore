@@ -5,9 +5,6 @@ dist/
 .env.*.local
 php-api/config.local.php
 php-api/voice_tmp/
-server/data/*.sqlite
-server/data/*.sqlite-wal
-server/data/*.sqlite-shm
 *.log
 *.zip
 .hosting-stage/

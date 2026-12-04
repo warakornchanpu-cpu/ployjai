@@ -10,7 +10,7 @@ const API_BASE = (
   (typeof window !== 'undefined' && window.location.pathname.startsWith('/ploijai') ? '/ploijai' : '')
 ).replace(/\/$/, '');
 
-export const REPORT_REASON_OPTIONS = [
+const REPORT_REASON_OPTIONS = [
   { id: 'harassment', label: 'คุกคามทางเพศ / ล่วงละเมิด' },
   { id: 'verbal_abuse', label: 'ใช้ถ้อยคำรุนแรง / ซ้ำเติม' },
   { id: 'privacy_violation', label: 'ขอข้อมูลส่วนตัว / นัดพบภายนอก' },
