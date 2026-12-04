@@ -642,7 +642,7 @@ img {
 .stage-dock {
   position: absolute;
   inset: auto 0.85rem 0.85rem 0.85rem;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   justify-content: center;
   gap: 0.45rem;

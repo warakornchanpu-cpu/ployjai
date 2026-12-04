@@ -243,5 +243,7 @@
     else startBreathing();
   });
 
+  breatheOverlay?.addEventListener('click', stopBreathing);
+
   window.addEventListener('pagehide', stopBreathing);
 })();
