@@ -1066,9 +1066,35 @@ img {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(circle 42% at 71% 42%, rgba(255, 224, 166, 0.22) 0%, transparent 72%);
+  background: radial-gradient(circle 40% at var(--lamp-x, 68%) var(--lamp-y, 58%), rgba(255, 224, 166, 0.24) 0%, transparent 72%);
   opacity: 1;
   transition: opacity 0.45s ease;
+}
+
+.scene-switch-btn {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(28, 19, 58, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-pearl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.scene-switch-btn:hover {
+  background: rgba(54, 38, 102, 0.92);
+  border-color: rgba(214, 194, 255, 0.65);
+  transform: translateY(-50%) scale(1.06);
 }
 
 .cozy-stage.lamp-off .lamp-ambient {

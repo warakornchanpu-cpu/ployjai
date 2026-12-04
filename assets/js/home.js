@@ -92,8 +92,12 @@
     },
   });
 
-  // Cozy Tea & Lamp Interactive Corner (Lamp + 4-4-6 Breathing + Comfort Note Jar)
+  // Cozy Tea & Lamp Interactive Corner (2 Scenes + Lamp + 4-4-6 Breathing + Comfort Note Jar)
   const cozyStage = document.getElementById('cozy-stage');
+  const cozyImg = document.getElementById('cozy-img');
+  const stageCaption = document.getElementById('stage-caption');
+  const sceneSwitchBtn = document.getElementById('scene-switch-btn');
+  const lampAmbient = document.getElementById('lamp-ambient');
   const lampBtn = document.getElementById('lamp-btn');
   const breatheBtn = document.getElementById('breathe-btn');
   const jarBtn = document.getElementById('jar-btn');
@@ -102,6 +106,47 @@
   const breatheRing = document.getElementById('breathe-ring');
   const breatheCount = document.getElementById('breathe-count');
   const breathePhase = document.getElementById('breathe-phase');
+
+  const SCENES = [
+    {
+      file: 'cozy-beanbag.jpg',
+      caption: 'มุมบีนแบ็ก & ชาอุ่น (1/2)',
+      alt: 'มุมพักใจบีนแบ็ก โต๊ะชาญี่ปุ่น โคมไฟพระจันทร์ และขวดโหลโน้ตกำลังใจ',
+      lampX: '68%',
+      lampY: '58%',
+    },
+    {
+      file: 'cozy-cloud.jpg',
+      caption: 'มุมโซฟาก้อนเมฆ & โคมไฟเห็ด (2/2)',
+      alt: 'มุมพักใจโซฟาก้อนเมฆ โคมไฟเห็ดพาสเทล แก้วโกโก้ และขวดโหลโน้ตกำลังใจ',
+      lampX: '79%',
+      lampY: '43%',
+    },
+  ];
+  const SCENE_KEY = 'ploijai_cozy_scene';
+  let sceneIdx = Number(localStorage.getItem(SCENE_KEY) || 0) % SCENES.length;
+  if (Number.isNaN(sceneIdx) || sceneIdx < 0) sceneIdx = 0;
+
+  const applyScene = () => {
+    const sc = SCENES[sceneIdx];
+    if (cozyImg) {
+      cozyImg.src = window.PloiJai.imgUrl(sc.file);
+      cozyImg.alt = sc.alt;
+    }
+    if (stageCaption) stageCaption.textContent = sc.caption;
+    if (lampAmbient) {
+      lampAmbient.style.setProperty('--lamp-x', sc.lampX);
+      lampAmbient.style.setProperty('--lamp-y', sc.lampY);
+    }
+  };
+  applyScene();
+
+  sceneSwitchBtn?.addEventListener('click', () => {
+    sceneIdx = (sceneIdx + 1) % SCENES.length;
+    try { localStorage.setItem(SCENE_KEY, String(sceneIdx)); } catch {}
+    applyScene();
+    sound.playLampClick(true);
+  });
 
   // 1. Warm Table Lamp (pure CSS lighting, zero image-swap flicker)
   let lampOn = true;
