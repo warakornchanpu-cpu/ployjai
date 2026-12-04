@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>สนับสนุนเรา — PloiJai (ปล่อยใจ)</title>
+  <meta name="theme-color" content="#32265D" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container page-wrap" style="flex:1;max-width:46rem">
+    <div style="text-align:center;margin-bottom:1.6rem">
+      <div class="pill-badge" style="margin:0 auto 0.7rem">ไม่มีโฆษณา · เปิดให้ใช้งานฟรี 100%</div>
+      <h1 style="margin:0;font-size:1.75rem">สนับสนุน PloiJai (ปล่อยใจ)</h1>
+      <p class="text-mist" style="margin:0.6rem auto 0;max-width:34rem;font-size:0.9rem;line-height:1.7">
+        ทุกการสนับสนุนจะนำไปเป็นค่าเซิร์ฟเวอร์ ค่าโดเมน เพื่อให้พื้นที่ปลอดภัยนี้เปิดรับฟังทุกคนได้ต่อไปอย่างยั่งยืน และแบ่งปันเป็นค่าอาหารให้น้องแมวจรด้วยครับ
+      </p>
+    </div>
+
+    <section class="glass-card" style="padding:1.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;align-items:center">
+      <!-- Bank Account Info -->
+      <div style="display:flex;flex-direction:column;gap:0.9rem">
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <!-- Crisp Vector K+ Logo -->
+          <svg viewBox="0 0 44 44" width="44" height="44" aria-label="ธนาคารกสิกรไทย" style="border-radius:12px;flex-shrink:0">
+            <rect width="44" height="44" rx="12" fill="#138F2D" />
+            <text x="11" y="30" fill="#FFFFFF" font-family="Quicksand, sans-serif" font-weight="700" font-size="22">K</text>
+            <path d="M31 14v9M26.5 18.5h9" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+          <div>
+            <div style="font-weight:600;font-size:0.98rem">ธนาคารกสิกรไทย (KBank)</div>
+            <div class="text-mist" style="font-size:0.8rem">บัญชีออมทรัพย์</div>
+          </div>
+        </div>
+
+        <div style="padding:0.95rem 1.05rem;border-radius:14px;background:rgba(46,34,86,0.65);border:1px solid var(--border-subtle)">
+          <div class="text-mist" style="font-size:0.76rem">เลขที่บัญชี</div>
+          <div style="font-size:1.35rem;font-weight:700;letter-spacing:0.04em;color:var(--accent-lilac);margin:0.15rem 0">
+            186-8-75549-7
+          </div>
+          <div style="font-size:0.86rem">ชื่อบัญชี: นาย วรากร จันทร์ภู่</div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
+          <button type="button" id="copy-account-btn" class="btn-primary" style="min-height:42px;padding:0.5rem 1.1rem;font-size:0.86rem">
+            คัดลอกเลขบัญชี
+          </button>
+          <a href="assets/images/promptpay-qr.jpg" download="PloiJai-PromptPay-QR.jpg" class="btn-secondary" style="min-height:42px;padding:0.5rem 1.1rem;font-size:0.86rem">
+            บันทึกภาพ QR
+          </a>
+        </div>
+      </div>
+
+      <!-- PromptPay QR -->
+      <div style="text-align:center">
+        <div class="qr-box">
+          <img src="assets/images/promptpay-qr-scan.png" alt="PromptPay QR สำหรับสนับสนุน PloiJai" />
+        </div>
+        <div class="text-mist" style="font-size:0.78rem;margin-top:0.6rem">
+          สแกน PromptPay ผ่านแอปธนาคารได้ทันที
+        </div>
+      </div>
+    </section>
+
+    <p class="text-mist" style="text-align:center;font-size:0.82rem;margin-top:1.25rem;line-height:1.65">
+      ขอบคุณทุกกำลังใจครับ แม้ไม่ได้สนับสนุนเป็นตัวเงิน แค่ช่วยแชร์พื้นที่ดีๆ นี้ให้คนที่กำลังต้องการคนรับฟัง ก็มีความหมายมากแล้ว
+    </p>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+    window.PloiJai.renderNavbar('support');
+    window.PloiJai.renderFooter();
+    const copyBtn = document.getElementById('copy-account-btn');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('1868755497');
+        copyBtn.textContent = 'คัดลอกเลขบัญชีแล้ว!';
+        setTimeout(() => { copyBtn.textContent = 'คัดลอกเลขบัญชี'; }, 2200);
+      } catch {}
+    });
+  </script>
+</body>
+</html>

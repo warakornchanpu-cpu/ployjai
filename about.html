@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>เกี่ยวกับเรา — PloiJai (ปล่อยใจ)</title>
+  <meta name="theme-color" content="#32265D" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container page-wrap" style="flex:1;max-width:46rem">
+    <article class="glass-card" style="padding:1.8rem;display:flex;flex-direction:column;gap:1.15rem">
+      <div class="pill-badge" style="width:fit-content">เกี่ยวกับ PloiJai</div>
+      <h1 style="margin:0;font-size:1.7rem">พื้นที่เล็กๆ ที่เชื่อว่า “การรับฟัง” ช่วยเยียวยาใจได้</h1>
+      <p class="text-mist" style="margin:0;font-size:0.92rem;line-height:1.8">
+        บางคืนเราไม่ได้ต้องการคำแนะนำที่ซับซ้อน เราแค่อยากมีใครสักคนที่นั่งฟังเงียบๆ โดยไม่ตัดสิน PloiJai (ปล่อยใจ) ถูกสร้างขึ้นเพื่อเป็นพื้นที่ปลอดภัยแบบนิรนาม 1 ต่อ 1 ที่ให้คนที่เหนื่อยล้าได้วางเรื่องหนักใจ และให้คนที่พร้อมรับฟังได้ส่งต่อความอบอุ่นให้กัน
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.9rem;margin-top:0.4rem">
+        <div style="padding:1rem;border-radius:14px;background:rgba(46,34,86,0.55);border:1px solid var(--border-subtle)">
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;color:var(--accent-lilac)">ไม่ต้องสมัครสมาชิก</h3>
+          <p class="text-mist" style="margin:0;font-size:0.82rem;line-height:1.65">ลดกำแพงในการเริ่มต้นพูดคุย ไม่เก็บอีเมล ชื่อจริง หรือประวัติการใช้งาน</p>
+        </div>
+        <div style="padding:1rem;border-radius:14px;background:rgba(46,34,86,0.55);border:1px solid var(--border-subtle)">
+          <h3 style="margin:0 0 0.35rem;font-size:0.98rem;color:var(--accent-lilac)">ลบแชทและเสียงทันที</h3>
+          <p class="text-mist" style="margin:0;font-size:0.82rem;line-height:1.65">ทุกบทสนทนาและคลิปเสียงสั้นจะถูกลบออกจากระบบทันทีที่กดปิดห้อง</p>
+        </div>
+      </div>
+
+      <p class="text-mist" style="margin:0.4rem 0 0;font-size:0.84rem;line-height:1.7;border-top:1px solid var(--border-subtle);padding-top:1rem">
+        หมายเหตุสำคัญ: PloiJai เป็นพื้นที่รับฟังแบบเพื่อนช่วยเพื่อน (Peer Support) ไม่ใช่บริการทางการแพทย์หรือจิตบำบัด หากต้องการความช่วยเหลือเร่งด่วน กรุณาติดต่อ <a href="tel:1323" style="color:var(--accent-lilac);font-weight:600">สายด่วนสุขภาพจิต 1323</a>
+      </p>
+    </article>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/common.js"></script>
+  <script>
+    window.PloiJai.renderNavbar('about');
+    window.PloiJai.renderFooter();
+  </script>
+</body>
+</html>

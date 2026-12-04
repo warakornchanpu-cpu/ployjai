@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>เตรียมเข้าห้องสนทนา — PloiJai (ปล่อยใจ)</title>
+  <meta name="theme-color" content="#32265D" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container page-wrap" style="flex:1;max-width:42rem">
+    <div id="prechat-alert" class="alert-box hidden" style="margin-bottom:1rem" role="alert"></div>
+
+    <section class="glass-card prechat-card">
+      <div id="queue-stats" class="pill-badge" style="margin:0 auto">
+        <span class="pulse-dot"></span>
+        <span>กำลังเชื่อมต่อระบบจับคู่...</span>
+      </div>
+
+      <div id="status-orb" class="status-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--accent-lilac)">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+      </div>
+
+      <div>
+        <h1 id="status-title" style="margin:0;font-size:1.35rem">พร้อมเริ่มต้นระบายความในใจ</h1>
+        <p id="status-desc" class="text-mist" style="margin:0.45rem 0 0;font-size:0.86rem;line-height:1.65">
+          กดปุ่มด้านล่างเพื่อเข้าคิวจับคู่ 1 ต่อ 1 แบบไม่ระบุตัวตน
+        </p>
+      </div>
+
+      <div class="role-row" style="max-width:22rem;margin:0 auto;width:100%">
+        <button type="button" class="role-btn active" data-role="venter" aria-pressed="true">อยากระบาย</button>
+        <button type="button" class="role-btn" data-role="listener" aria-pressed="false">พร้อมรับฟัง</button>
+      </div>
+
+      <div id="prechat-mood-tag" class="pill-badge hidden" style="margin:0 auto"></div>
+
+      <!-- 3-Bullet Listener Guide (shown when Listener role is selected) -->
+      <div id="listener-guide" class="hidden" style="text-align:left;padding:1rem 1.15rem;border-radius:14px;background:rgba(46,34,86,0.55);border:1px solid rgba(214,194,255,0.2)">
+        <div style="font-size:0.85rem;font-weight:600;color:var(--accent-lilac);margin-bottom:0.45rem">
+          คู่มือสั้นๆ สำหรับผู้รับฟังที่ดี
+        </div>
+        <ul style="margin:0;padding-left:1.15rem;font-size:0.82rem;color:var(--text-mist);line-height:1.7">
+          <li>รับฟังอย่างตั้งใจโดยไม่ตัดสิน ไม่รีบสั่งสอน หรือเปรียบเทียบกับเรื่องของคนอื่น</li>
+          <li>หากไม่รู้จะตอบอะไร การบอกว่า “เข้าใจเลยนะ” หรือ “อยู่ตรงนี้ฟังอยู่นะ” มีค่ามากแล้ว</li>
+          <li>รักษาความเป็นส่วนตัว ไม่ขอข้อมูลติดต่อส่วนตัว และกดรายงานทันทีหากพบพฤติกรรมไม่เหมาะสม</li>
+        </ul>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:center">
+        <button type="button" id="join-btn" class="btn-primary" style="width:100%;max-width:22rem">
+          พร้อมจับคู่เลย
+        </button>
+        <button type="button" id="cancel-btn" class="btn-danger hidden" style="width:100%;max-width:22rem">
+          ยกเลิกการรอคิว
+        </button>
+
+        <label style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--text-mist);cursor:pointer">
+          <input type="checkbox" id="notify-sound-toggle" checked />
+          <span>เปิดเสียงแจ้งเตือนเมื่อจับคู่สำเร็จ</span>
+        </label>
+      </div>
+
+      <p class="text-mist" style="margin:0;font-size:0.76rem;line-height:1.65;border-top:1px solid var(--border-subtle);padding-top:1rem">
+        หากกำลังเผชิญภาวะวิกฤตหรือมีความคิดทำร้ายตัวเอง กรุณาติดต่อผู้เชี่ยวชาญโดยตรงที่
+        <a href="tel:1323" style="color:var(--accent-lilac);font-weight:600">สายด่วนสุขภาพจิต 1323</a> (ฟรี 24 ชั่วโมง)
+      </p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/chat-client.js"></script>
+  <script src="assets/js/prechat.js"></script>
+</body>
+</html>

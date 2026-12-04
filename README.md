@@ -1,39 +1,68 @@
 # PloiJai (ปล่อยใจ)
 
-พื้นที่ปลอดภัยสำหรับการระบายความในใจและรับฟังแบบนิรนาม 1 ต่อ 1 (Zero-Login Anonymous Peer Support) ในบรรยากาศ Twilight Lilac Dusk พร้อมเสียงฝนและ Lofi สังเคราะห์ผ่าน Web Audio API
+พื้นที่ปลอดภัยสำหรับระบายความในใจและรับฟังแบบนิรนาม 1 ต่อ 1 ไม่ต้องสมัครสมาชิก ไม่มีโฆษณา ข้อความและคลิปเสียง (สูงสุด 30 วินาที) จะถูกลบออกจากระบบทันทีเมื่อจบการสนทนา
 
-## Tech Stack
-- **Frontend:** React 19, Vite 6, Tailwind CSS v4, React Router v7 (View Transitions), Iconify (`solar:*-bold-duotone`)
-- **Backend:** PHP 8 + PDO MySQL (`php-api/`)
-- **Database:** MySQL / MariaDB (`ploijai_db`, `utf8mb4_unicode_ci`) — ใช้งานผ่าน XAMPP / phpMyAdmin ได้ทันที
-- **Privacy:** ไม่ต้องสมัครสมาชิก/ไม่เก็บอีเมล ข้อความใน `chat_messages` ถูกลบถาวรทันทีเมื่อปิดห้องสนทนา
+- **Frontend:** Pure HTML5 + Pure CSS3 + Pure Vanilla JavaScript (ไม่ต้องใช้ Node.js, React หรือ Build Step)
+- **Backend:** PHP 8 + PDO MySQL / MariaDB (`php-api/`)
 
-## วิธีรันพัฒนาในเครื่อง (XAMPP)
-1. เปิด **Apache** และ **MySQL** ใน XAMPP Control Panel
-2. ติดตั้งแพ็กเกจ frontend:
-   ```bash
-   npm install
-   ```
-3. สร้างไฟล์ลับ `php-api/config.local.php` โดยคัดลอกจาก `php-api/config.local.example.php` และตั้ง `admin_passcode`
-4. รันหลังบ้าน PHP + หน้าเว็บ Vite:
-   ```bash
-   npm run php:server
-   npm run dev
-   ```
-   *(ฐานข้อมูล `ploijai_db` และตารางทั้ง 6 ตารางจะถูกสร้างอัตโนมัติใน MySQL เมื่อมีการเรียก API ครั้งแรก หรือ import จาก `php-api/schema.sql` ผ่าน phpMyAdmin ได้เช่นกัน)*
+## โครงสร้างโฟลเดอร์ (Folder Structure)
 
-## วิธี Deploy ลง XAMPP Apache (`http://localhost/ploijai/`)
-```bash
-npm run deploy:xampp
+```text
+ployjai/
+├── index.html               # หน้าแรก (เลือกบทบาท, อารมณ์, แมวเพื่อนยามค่ำคืน, ปล่อยลอยฟ้า)
+├── prechat.html             # หน้าคิวจับคู่ 1 ต่อ 1 และคู่มือผู้รับฟัง
+├── chat.html                # ห้องสนทนา (ข้อความ, ส่งกอด/ตบบ่า, คำทักทายตามอารมณ์, คลิปเสียง 30 วิ)
+├── faq.html                 # คำถามที่พบบ่อย
+├── support.html             # สนับสนุนเรา (กสิกรไทย + PromptPay QR)
+├── about.html               # เกี่ยวกับ PloiJai
+├── contact.html             # ติดต่อเรา (อีเมล + Facebook Page)
+├── terms.html               # เงื่อนไขการใช้งาน
+├── privacy.html             # นโยบายความเป็นส่วนตัว
+├── admin.html               # หน้าผู้ดูแลระบบ (Moderation Console)
+├── 404.html                 # หน้าไม่พบข้อมูล
+├── .htaccess                # Clean URLs + ส่งต่อ /api/* ไปยัง php-api/index.php + ป้องกันไฟล์ลับ
+├── manifest.webmanifest     # ตั้งค่า PWA
+│
+├── assets/
+│   ├── css/
+│   │   └── style.css        # สไตล์ธีม Twilight Lilac Dusk ทั้งเว็บในไฟล์เดียว
+│   ├── js/
+│   │   ├── common.js        # Navbar, Footer, Vent-to-Void, ระบบเสียง Web Audio (ฝน/Lofi/กระดิ่ง)
+│   │   ├── chat-client.js   # ตัวเชื่อมต่อ PHP API, จัดการคิว, Polling และอัปโหลดคลิปเสียง
+│   │   ├── home.js          # โค้ดควบคุมหน้าแรก
+│   │   ├── prechat.js       # โค้ดควบคุมหน้าคิวจับคู่
+│   │   ├── chat.js          # โค้ดควบคุมห้องสนทนา
+│   │   └── admin.js         # โค้ดควบคุมหน้าผู้ดูแลระบบ
+│   └── images/              # โลโก้, ไอคอน, ภาพแมว, QR PromptPay
+│
+├── php-api/                 # หลังบ้าน PHP 8 + MySQL (PDO)
+│   ├── index.php            # REST API ทั้งหมด (Queue, Match, Chat, Voice, Report, Admin)
+│   ├── db.php               # เชื่อมต่อ MySQL + Retry อัตโนมัติ
+│   ├── config.php           # โหลดค่าตั้งค่าจาก config.local.php / Environment
+│   ├── config.example.php   # ตัวอย่างไฟล์ตั้งค่าฐานข้อมูลและรหัสแอดมิน
+│   ├── schema.sql           # โครงสร้างตาราง MySQL ทั้ง 7 ตาราง
+│   └── .htaccess            # บล็อกการเข้าถึงไฟล์ config/schema/voice_tmp โดยตรง
+│
+└── scripts/
+    ├── deploy-xampp.ps1     # คัดลอกไปรันบน XAMPP (http://localhost/ploijai/) ทันที
+    └── package-hosting.ps1  # แพ็กเป็น ZIP สำหรับอัปโหลดขึ้น Shared Hosting (DirectAdmin/cPanel)
 ```
 
-## การทดสอบ (End-to-End Test กับ PHP + MySQL จริง)
-```bash
-npm test
-```
+## วิธีรันบนเครื่อง (XAMPP)
 
-## การนำขึ้น Hosting / VPS จริง
-1. Import `php-api/schema.sql` ลงฐานข้อมูล MySQL บนโฮสต์
-2. อัปโหลดไฟล์ใน `dist/` (บิลด์ด้วย `npm run build`) และโฟลเดอร์ `php-api/` พร้อม `.htaccess`
-3. สร้าง `php-api/config.local.php` (จาก `config.local.example.php`) แล้วใส่ `db_host`, `db_user`, `db_pass`, `admin_passcode` และ `allowed_origins` จริง
-4. เปิด HTTPS (SSL) บนโดเมนจริง
+1. สร้างฐานข้อมูล `ploijai` ใน phpMyAdmin แล้วนำเข้าไฟล์ `php-api/schema.sql`
+2. คัดลอก `php-api/config.example.php` เป็น `php-api/config.local.php` และใส่รหัสผ่านฐานข้อมูล + `ADMIN_PASSCODE`
+3. รันสคริปต์:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\deploy-xampp.ps1
+   ```
+4. เปิดเบราว์เซอร์ไปที่ `http://localhost/ploijai/`
+
+## วิธีอัปโหลดขึ้น Shared Hosting (DirectAdmin / cPanel)
+
+1. รันสคริปต์สร้างไฟล์ ZIP (ไม่ต้องรัน `npm` ใดๆ):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\package-hosting.ps1
+   ```
+2. อัปโหลด `ploijai-hosting-upload.zip` ไปแตกใน `public_html/`
+3. ตั้งค่า `php-api/config.local.php` ให้ตรงกับฐานข้อมูล MySQL ของโฮสต์

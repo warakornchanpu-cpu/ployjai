@@ -1,0 +1,30 @@
+# PloiJai (ปล่อยใจ) — Apache Clean URLs + PHP API Routing + Security Rules
+Options -Indexes
+RewriteEngine On
+RewriteBase /
+
+# Block direct web access to private PHP config, schema, and ephemeral voice files
+RewriteRule ^php-api/(config.*|db|schema)\.php$ - [F,L,NC]
+RewriteRule ^php-api/schema\.sql$ - [F,L,NC]
+RewriteRule ^php-api/voice_tmp/ - [F,L,NC]
+RewriteRule ^\.git/ - [F,L,NC]
+
+# Forward Authorization header to PHP (required for Admin Bearer token on CGI/FastCGI)
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+# Route all /api/* requests to PHP 8 API entrypoint
+RewriteRule ^api(/.*)?$ php-api/index.php [QSA,L]
+
+# Clean URL aliases (backward-compatible with all previous routes)
+RewriteRule ^prechat/?$ prechat.html [L,NC]
+RewriteRule ^(chat|vchat)/?$ chat.html [L,NC]
+RewriteRule ^faq/?$ faq.html [L,NC]
+RewriteRule ^(support|supportus)/?$ support.html [L,NC]
+RewriteRule ^(about|aboutus)/?$ about.html [L,NC]
+RewriteRule ^(contact|contactus)/?$ contact.html [L,NC]
+RewriteRule ^(terms|tos)/?$ terms.html [L,NC]
+RewriteRule ^privacy/?$ privacy.html [L,NC]
+RewriteRule ^admin/?$ admin.html [L,NC]
+
+ErrorDocument 404 /404.html

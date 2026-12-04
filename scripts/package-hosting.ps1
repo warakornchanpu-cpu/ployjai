@@ -1,56 +1,48 @@
-﻿$ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'
+﻿# PloiJai (ปล่อยใจ) — Package Pure HTML/CSS/JS + PHP/MySQL for Shared Hosting (DirectAdmin / cPanel)
+# Uses POSIX forward-slash (/) ZIP entry names so Linux extractors never create literal backslash filenames.
+$ErrorActionPreference = "Stop"
+
+$Root = Split-Path -Parent $PSScriptRoot
+$ZipPath = Join-Path $Root "ploijai-hosting-upload.zip"
+
+if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
+
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$projectRoot = Split-Path -Parent $PSScriptRoot
-$stageDir = Join-Path $projectRoot '.hosting-stage'
-$zipPath = Join-Path $projectRoot 'ploijai-hosting-upload.zip'
 
-Set-Location $projectRoot
-$env:VITE_BASE = '/'
-npm run build
-
-if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
-if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
-
-New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-Copy-Item -Path (Join-Path $projectRoot 'dist\*') -Destination $stageDir -Recurse -Force
-
-$phpStage = Join-Path $stageDir 'php-api'
-New-Item -ItemType Directory -Force -Path $phpStage | Out-Null
-foreach ($file in @('index.php', 'db.php', 'config.php', 'config.local.example.php', 'schema.sql', '.htaccess')) {
-  Copy-Item -Path (Join-Path $projectRoot "php-api\$file") -Destination $phpStage -Force
-}
-
-$rootHtaccess = @"
-RewriteEngine On
-RewriteBase /
-
-# Block direct web access to PHP config, DB helper, SQL schema, and ephemeral voice files
-RewriteRule ^php-api/(config|db|schema|voice_tmp) - [F,L]
-
-# Route all /api/* requests to PHP API router
-RewriteRule ^api/(.*)$ php-api/index.php [QSA,L]
-
-# React SPA fallback for client-side routes
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.html [QSA,L]
-"@
-[System.IO.File]::WriteAllText((Join-Path $stageDir '.htaccess'), $rootHtaccess, [System.Text.UTF8Encoding]::new($false))
-
-# Build ZIP with POSIX forward-slash entry names so Linux DirectAdmin/cPanel extracts folders cleanly (including dotfiles)
-$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+$zip = [System.IO.Compression.ZipFile]::Open($ZipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
-  $stagePrefix = (Resolve-Path $stageDir).Path.TrimEnd('\') + '\'
-  Get-ChildItem -Path $stageDir -Recurse -File -Force | ForEach-Object {
-    $entryName = $_.FullName.Substring($stagePrefix.Length).Replace('\', '/')
-    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
-  }
-} finally {
-  $zip.Dispose()
-}
-Remove-Item -Recurse -Force $stageDir
+    $addFile = {
+        param([string]$FullPath, [string]$RelPath)
+        $entryName = $RelPath.Replace('\', '/').TrimStart('/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $zip, $FullPath, $entryName, [System.IO.Compression.CompressionLevel]::Optimal
+        ) | Out-Null
+    }
 
-$sizeKb = [Math]::Round((Get-Item $zipPath).Length / 1KB, 1)
-Write-Host "Created $zipPath ($sizeKb KB) — ready to upload & extract into public_html/ or htdocs/" -ForegroundColor Green
+    # 1. Root HTML files, manifest.webmanifest, and .htaccess
+    Get-ChildItem -Path $Root -File | Where-Object {
+        $_.Extension -in ".html", ".webmanifest" -or $_.Name -eq ".htaccess"
+    } | ForEach-Object {
+        & $addFile $_.FullName $_.Name
+    }
+
+    # 2. All files in assets/ (css, js, images)
+    Get-ChildItem -Path (Join-Path $Root "assets") -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($Root.Length + 1)
+        & $addFile $_.FullName $rel
+    }
+
+    # 3. php-api/ (excluding config.local.php and ephemeral voice_tmp/)
+    Get-ChildItem -Path (Join-Path $Root "php-api") -Recurse -File | Where-Object {
+        $_.Name -ne "config.local.php" -and $_.FullName -notmatch "[\\/]voice_tmp[\\/]"
+    } | ForEach-Object {
+        $rel = $_.FullName.Substring($Root.Length + 1)
+        & $addFile $_.FullName $rel
+    }
+} finally {
+    $zip.Dispose()
+}
+
+$sizeKb = [Math]::Round((Get-Item $ZipPath).Length / 1KB, 1)
+Write-Host "Created $ZipPath ($sizeKb KB) — Ready to upload and extract in public_html/" -ForegroundColor Green

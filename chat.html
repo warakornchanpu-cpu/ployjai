@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ห้องสนทนา — PloiJai (ปล่อยใจ)</title>
+  <meta name="theme-color" content="#32265D" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="chat-shell">
+    <!-- Minimal Chat Header (No 1323 button per user preference) -->
+    <header class="chat-header">
+      <div class="chat-header-inner">
+        <div class="partner-info">
+          <div class="partner-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:0.4rem">
+              <span id="partner-dot" class="status-dot"></span>
+              <span id="partner-name" style="font-size:0.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">กำลังเชื่อมต่อห้อง...</span>
+            </div>
+            <div id="partner-status" class="text-mist" style="font-size:0.74rem">นิรนาม 100%</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0">
+          <div id="chat-sound-mixer"></div>
+          <button type="button" id="report-btn" class="btn-ghost" title="รายงานพฤติกรรมไม่เหมาะสม" style="min-height:36px;padding:0.35rem 0.7rem;font-size:0.78rem">
+            รายงาน
+          </button>
+          <button type="button" id="leave-btn" class="btn-danger" style="min-height:36px;padding:0.35rem 0.85rem;font-size:0.78rem">
+            จบแชท
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Message Feed -->
+    <main id="chat-messages" class="chat-messages" aria-live="polite"></main>
+
+    <!-- Typing indicator -->
+    <div id="typing-row" class="hidden" style="max-width:52rem;width:100%;margin:0 auto;padding:0 1rem 0.35rem;font-size:0.76rem;color:var(--accent-lilac)">
+      คู่สนทนากำลังพิมพ์...
+    </div>
+
+    <!-- Composer Area -->
+    <section id="composer-area" class="chat-composer-wrap">
+      <div class="chat-composer-inner">
+        <div id="voice-error" class="alert-box hidden" style="margin-bottom:0.5rem;padding:0.55rem 0.8rem;font-size:0.78rem" role="alert"></div>
+
+        <!-- Quick Empathy & Context-Aware Icebreaker -->
+        <div class="empathy-bar">
+          <button type="button" class="empathy-chip" data-empathy="ส่งกอดอุ่นๆ ให้นะ">ส่งกอด</button>
+          <button type="button" class="empathy-chip" data-empathy="ตบบ่าเบาๆ อยู่ตรงนี้นะ">ตบบ่าเบาๆ</button>
+          <button type="button" class="empathy-chip" data-empathy="ส่งโกโก้อุ่นๆ ให้พักใจนะ">ส่งโกโก้อุ่นๆ</button>
+          <button type="button" id="icebreaker-btn" class="empathy-chip" style="border-color:rgba(214,194,255,0.4);color:var(--accent-lilac)">
+            <span id="icebreaker-label">สุ่มคำทักทาย</span>
+          </button>
+        </div>
+
+        <!-- Voice Recording Bar (hidden until recording) -->
+        <div id="voice-rec-bar" class="voice-rec-bar hidden">
+          <div style="display:flex;align-items:center;gap:0.55rem">
+            <span class="pulse-dot" style="background:var(--accent-rose)"></span>
+            <span id="rec-timer" style="font-size:0.84rem;font-variant-numeric:tabular-nums">0:00 / 0:30</span>
+          </div>
+          <div style="display:flex;gap:0.45rem">
+            <button type="button" id="rec-cancel" class="btn-ghost" style="min-height:34px;padding:0.25rem 0.75rem;font-size:0.78rem">ยกเลิก</button>
+            <button type="button" id="rec-send" class="btn-primary" style="min-height:34px;padding:0.25rem 0.9rem;font-size:0.78rem">ส่งเสียง</button>
+          </div>
+        </div>
+
+        <!-- Text Message Form -->
+        <form id="msg-form" class="composer-row" autocomplete="off">
+          <button type="button" id="mic-btn" class="icon-btn" title="อัดข้อความเสียง (สูงสุด 30 วินาที)" aria-label="อัดข้อความเสียง">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <path d="M12 19v3" />
+            </svg>
+          </button>
+          <input id="msg-input" class="input-field" type="text" maxlength="1000" placeholder="พิมพ์ข้อความอย่างสบายใจ..." style="flex:1" />
+          <button type="submit" id="send-btn" class="btn-primary" style="min-height:42px;padding:0.5rem 1.15rem;font-size:0.86rem">
+            ส่ง
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Post-Chat Decompression Card -->
+    <section id="closed-card" class="hidden" style="max-width:52rem;width:100%;margin:0 auto;padding:1rem">
+      <div class="glass-card" style="padding:1.4rem;text-align:center;display:flex;flex-direction:column;gap:0.85rem">
+        <h2 style="margin:0;font-size:1.15rem">ขอบคุณที่แบ่งปันช่วงเวลานี้ด้วยกันนะ</h2>
+        <p id="closed-reason" class="text-mist" style="margin:0;font-size:0.85rem;line-height:1.65">
+          การสนทนาจบลงแล้ว ข้อความและไฟล์เสียงทั้งหมดถูกลบออกจากระบบเรียบร้อย
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.6rem;margin-top:0.2rem">
+          <button type="button" id="postchat-rematch" class="btn-primary" style="min-height:42px;padding:0.5rem 1.25rem;font-size:0.86rem">หาคู่คุยใหม่</button>
+          <button type="button" id="postchat-void" class="btn-secondary" style="min-height:42px;padding:0.5rem 1.15rem;font-size:0.86rem">ปล่อยลอยฟ้า</button>
+          <button type="button" id="postchat-home" class="btn-ghost" style="min-height:42px;padding:0.5rem 1rem;font-size:0.86rem">กลับหน้าแรก</button>
+        </div>
+        <p class="text-mist" style="margin:0.25rem 0 0;font-size:0.76rem">
+          หากยังรู้สึกไม่สบายใจมาก สามารถปรึกษานักจิตวิทยาได้ที่
+          <a href="tel:1323" style="color:var(--accent-lilac);font-weight:600">สายด่วนสุขภาพจิต 1323</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirm Exit Modal -->
+  <div id="exit-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+      <h2 id="exit-title" style="margin:0 0 0.5rem;font-size:1.1rem">ต้องการจบการสนทนาใช่ไหม?</h2>
+      <p class="text-mist" style="margin:0 0 1.1rem;font-size:0.84rem;line-height:1.6">
+        เมื่อปิดห้อง ข้อความและคลิปเสียงทั้งหมดจะถูกลบออกทันทีและไม่สามารถกู้คืนได้
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem">
+        <button type="button" id="exit-cancel" class="btn-ghost">คุยต่อ</button>
+        <button type="button" id="exit-confirm" class="btn-danger">ยืนยันจบแชท</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="report-modal" class="modal-backdrop hidden">
+    <div class="glass-card modal-card" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <h2 id="report-title" style="margin:0 0 0.45rem;font-size:1.1rem">รายงานพฤติกรรมไม่เหมาะสม</h2>
+      <p class="text-mist" style="margin:0 0 0.9rem;font-size:0.82rem;line-height:1.55">
+        เมื่อส่งรายงาน ระบบจะปิดห้องทันทีและบล็อกไม่ให้จับคู่กับผู้ใช้นี้อีก
+      </p>
+      <form id="report-form" style="display:flex;flex-direction:column;gap:0.6rem">
+        <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
+          <input type="radio" name="reason" value="harassment" checked /> คำหยาบคาย คุกคาม หรือใช้ถ้อยคำรุนแรง
+        </label>
+        <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
+          <input type="radio" name="reason" value="sexual" /> เนื้อหาลามกอนาจาร หรือคุกคามทางเพศ
+        </label>
+        <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
+          <input type="radio" name="reason" value="spam" /> สแปม โฆษณา หรือหลอกลวง
+        </label>
+        <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
+          <input type="radio" name="reason" value="other" /> พฤติกรรมไม่เหมาะสมอื่นๆ
+        </label>
+        <textarea id="report-note" rows="2" maxlength="250" class="input-field" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" style="margin-top:0.25rem"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.4rem">
+          <button type="button" id="report-cancel" class="btn-ghost">ยกเลิก</button>
+          <button type="submit" class="btn-danger">ส่งรายงานและปิดห้อง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/chat-client.js"></script>
+  <script src="assets/js/chat.js"></script>
+</body>
+</html>

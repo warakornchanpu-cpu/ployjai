@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Moderation Console — PloiJai (ปล่อยใจ)</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#32265D" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="brand-link" style="display:inline-flex;align-items:center;gap:0.65rem">
+        <img src="assets/images/logo.png" alt="PloiJai" />
+        <span class="text-lilac" style="font-size:0.9rem">Moderation Console</span>
+      </a>
+      <div id="admin-header-actions" class="hidden" style="display:flex;align-items:center;gap:0.5rem">
+        <button type="button" id="admin-refresh-btn" class="btn-ghost" style="min-height:36px;padding:0.35rem 0.85rem;font-size:0.8rem">รีเฟรช</button>
+        <button type="button" id="admin-logout-btn" class="btn-danger" style="min-height:36px;padding:0.35rem 0.85rem;font-size:0.8rem">ล็อกเอาต์แอดมิน</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-wrap" style="flex:1">
+    <!-- Passcode Login Gate -->
+    <section id="admin-login-section" style="max-width:26rem;margin:3rem auto">
+      <form id="admin-login-form" class="glass-card" style="padding:1.75rem;display:flex;flex-direction:column;gap:1rem">
+        <div style="text-align:center">
+          <h1 style="margin:0;font-size:1.3rem">เข้าสู่หน้าผู้ดูแลระบบ</h1>
+          <p class="text-mist" style="margin:0.4rem 0 0;font-size:0.8rem">
+            ตรวจสอบรายงานพฤติกรรมไม่เหมาะสมและจัดการแบนผู้ใช้ (ไม่เก็บเนื้อหาแชทส่วนตัว)
+          </p>
+        </div>
+
+        <div id="admin-login-error" class="alert-box hidden" role="alert"></div>
+
+        <div>
+          <label for="admin-passcode" class="text-mist" style="display:block;font-size:0.8rem;margin-bottom:0.35rem">
+            รหัสผู้ดูแลระบบ (ADMIN_PASSCODE)
+          </label>
+          <input id="admin-passcode" type="password" class="input-field" placeholder="กรอกรหัสผู้ดูแล..." required />
+        </div>
+
+        <button type="submit" id="admin-login-btn" class="btn-primary" style="width:100%">
+          เข้าสู่ระบบผู้ดูแล
+        </button>
+      </form>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <section id="admin-dashboard" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">ห้องสนทนาที่คุยอยู่สด</div>
+          <div id="kpi-rooms" class="kpi-value text-lilac">0 ห้อง</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">คิวรอจับคู่สด (ระบาย / รับฟัง)</div>
+          <div id="kpi-queues" class="kpi-value">0 / 0</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">รายงานที่รอตรวจสอบ</div>
+          <div id="kpi-reports" class="kpi-value text-rose">0 รายการ</div>
+        </div>
+        <div class="glass-card kpi-card">
+          <div class="kpi-label">ไอดีที่ถูกแบนถาวร (MySQL)</div>
+          <div id="kpi-bans" class="kpi-value text-rose">0 บัญชี</div>
+        </div>
+      </div>
+
+      <!-- Manual Ban Form -->
+      <section class="glass-card" style="padding:1.25rem">
+        <h2 style="margin:0 0 0.75rem;font-size:1rem">ระงับสิทธิ์ผู้ใช้ด้วยตนเอง (Manual Ban)</h2>
+        <form id="manual-ban-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.65rem">
+          <input id="manual-target-id" type="text" class="input-field" placeholder="ระบุ Target ID (เช่น anon_... หรือ tab_...)" required />
+          <input id="manual-reason" type="text" class="input-field" value="ละเมิดข้อตกลงการใช้งาน" placeholder="ระบุเหตุผลการแบน..." />
+          <button type="submit" class="btn-danger" style="min-height:42px">แบนและตัดออกจากห้องทันที</button>
+        </form>
+      </section>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;align-items:start">
+        <section class="glass-card" style="padding:1.25rem">
+          <h2 style="margin:0 0 0.85rem;font-size:1rem">รายการที่ถูกแบนอยู่ (<span id="bans-count">0</span>)</h2>
+          <div id="bans-list" style="max-height:420px;overflow-y:auto"></div>
+        </section>
+
+        <section class="glass-card" style="padding:1.25rem">
+          <h2 style="margin:0 0 0.85rem;font-size:1rem">ประวัติการรายงานล่าสุด (<span id="reports-count">0</span>)</h2>
+          <div id="reports-list" style="max-height:420px;overflow-y:auto"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

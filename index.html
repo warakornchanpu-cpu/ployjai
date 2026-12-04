@@ -1,36 +1,115 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#362864" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta
-      name="description"
-      content="PloiJai (ปล่อยใจ) — พื้นที่ปลอดภัยสำหรับระบายความในใจและรับฟังแบบนิรนาม 1 ต่อ 1"
-    />
-    <meta property="og:title" content="PloiJai (ปล่อยใจ) — พื้นที่ปลอดภัยสำหรับทุกเรื่องที่คุณอยากระบาย" />
-    <meta
-      property="og:description"
-      content="พูดคุยระบายความในใจและรับฟังแบบนิรนาม 1 ต่อ 1 ในบรรยากาศ Lofi ยามค่ำคืน"
-    />
-    <meta property="og:image" content="/og-banner.webp" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>PloiJai (ปล่อยใจ) — พื้นที่ปลอดภัย... สำหรับทุกเรื่องที่พูดกับใครไม่ได้</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PloiJai (ปล่อยใจ) — พื้นที่ปลอดภัยสำหรับระบายความในใจและรับฟังแบบนิรนาม</title>
+  <meta name="description" content="PloiJai (ปล่อยใจ) พื้นที่แชทนิรนาม 1 ต่อ 1 สำหรับผู้ที่อยากระบายความในใจและผู้ที่พร้อมรับฟังอย่างเข้าอกเข้าใจ ไม่ต้องสมัครสมาชิก ลบข้อความอัตโนมัติเมื่อจบแชท" />
+  <meta name="theme-color" content="#32265D" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PloiJai (ปล่อยใจ) — พื้นที่รับฟังแบบนิรนาม 1 ต่อ 1" />
+  <meta property="og:description" content="ไม่ต้องสมัครสมาชิก ไม่มีโฆษณา เลือกเป็นผู้ระบายหรือผู้รับฟังได้ทันที ลบข้อความและเสียงอัตโนมัติเมื่อจบการสนทนา" />
+  <meta property="og:image" content="assets/images/og-banner.webp" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container" style="flex:1">
+    <div id="moderation-notice" class="alert-box hidden" style="margin-top:1.2rem" role="status"></div>
+
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <div class="pill-badge">
+          <span class="pulse-dot"></span>
+          <span id="live-status-text">พร้อมรับฟังคุณตลอด 24 ชม.</span>
+        </div>
+
+        <p id="hero-greeting" class="text-lilac" style="margin:0;font-size:0.9rem;font-weight:500">
+          ค่ำคืนนี้มีคนพร้อมฟังคุณเสมอ
+        </p>
+
+        <h1 class="hero-title">
+          พื้นที่ปลอดภัยสำหรับ<br />
+          <span class="text-lilac">ระบายความในใจ</span> และรับฟัง
+        </h1>
+
+        <p class="hero-subtitle">
+          คุยแบบนิรนาม 1 ต่อ 1 โดยไม่ต้องสมัครสมาชิก ไม่เก็บประวัติแชท ข้อความและคลิปเสียงจะถูกลบออกทันทีเมื่อปิดห้อง
+        </p>
+
+        <div class="glass-card" style="padding:1.15rem;display:flex;flex-direction:column;gap:0.9rem;max-width:30rem">
+          <div style="font-size:0.82rem;color:var(--text-mist)">คืนนี้คุณอยากเข้าห้องในบทบาทไหน?</div>
+          <div class="role-row">
+            <button type="button" class="role-btn active" data-role="venter" aria-pressed="true">อยากระบาย</button>
+            <button type="button" class="role-btn" data-role="listener" aria-pressed="false">พร้อมรับฟัง</button>
+          </div>
+
+          <div id="mood-row" style="display:flex;flex-direction:column;gap:0.45rem">
+            <div style="font-size:0.78rem;color:var(--text-mist)">ตอนนี้รู้สึกแบบไหนอยู่? (เลือกหรือไม่เลือกก็ได้)</div>
+            <div class="mood-row">
+              <button type="button" class="mood-chip" data-mood="เหนื่อย" aria-pressed="false">#เหนื่อย</button>
+              <button type="button" class="mood-chip" data-mood="เหงา" aria-pressed="false">#เหงา</button>
+              <button type="button" class="mood-chip" data-mood="เครียด" aria-pressed="false">#เครียด</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;padding-top:0.2rem">
+            <button type="button" id="start-chat-btn" class="btn-primary" style="flex:1;min-width:170px">
+              เริ่มแชทเลย
+            </button>
+            <button type="button" id="open-void-btn" class="btn-secondary">
+              ปล่อยลอยฟ้า
+            </button>
+          </div>
+        </div>
+
+        <div class="trust-row">
+          <span>• ไม่ต้องล็อกอิน</span>
+          <span>• ลบแชทและเสียงทันที</span>
+          <span>• ฟรี ไม่มีโฆษณา</span>
+        </div>
+      </div>
+
+      <!-- Companion Cats Interactive Stage -->
+      <div class="cats-stage glass-card">
+        <img id="cats-img" src="assets/images/lofi-cats-dark.webp" alt="แมวสองตัวนั่งมองท้องฟ้ายามค่ำคืนเป็นเพื่อนคุณ" />
+        <div id="rain-overlay" class="rain-overlay hidden" aria-hidden="true"></div>
+        <div id="moon-quote" class="moon-quote hidden" role="status"></div>
+        <div class="stage-controls">
+          <button type="button" id="lamp-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดโคมไฟ">โคมไฟ</button>
+          <button type="button" id="moon-btn" class="stage-btn" title="รับข้อความปลอบใจ">พระจันทร์</button>
+          <button type="button" id="rain-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดฝนตก">ฝนตก</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-grid" aria-label="จุดเด่นของปล่อยใจ">
+      <article class="glass-card feature-card">
+        <h3>นิรนาม 100%</h3>
+        <p>ไม่ต้องกรอกอีเมล เบอร์โทร หรือชื่อจริง เข้ามาคุยแล้ววางใจได้ทันที ไม่มีประวัติผูกติดตัว</p>
+      </article>
+      <article class="glass-card feature-card">
+        <h3>รับฟังอย่างไม่ตัดสิน</h3>
+        <p>มีคำแนะนำการรับฟังอย่างเข้าอกเข้าใจ ปุ่มส่งกอด ตบบ่า และคำทักทายตามอารมณ์ให้เริ่มคุยง่ายขึ้น</p>
+      </article>
+      <article class="glass-card feature-card">
+        <h3>ลบทุกอย่างเมื่อจบห้อง</h3>
+        <p>ทั้งข้อความและคลิปเสียง 30 วินาทีจะถูกลบทิ้งจากระบบทันทีที่กดออกจากห้อง เพื่อความสบายใจสูงสุด</p>
+      </article>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/chat-client.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
 </html>
