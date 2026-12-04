@@ -114,37 +114,36 @@
     isFast: () => waiting,
     onData: (data) => {
       showAlert(null);
-      if (data.queueCounts && queueStats) {
+      if (data.counts && queueStats) {
         const parts = [];
-        if (data.queueCounts.activeRooms > 0) parts.push(`กำลังคุยอยู่ ${data.queueCounts.activeRooms} คู่`);
-        if (data.queueCounts.venters > 0) parts.push(`รอระบาย ${data.queueCounts.venters}`);
-        if (data.queueCounts.listeners > 0) parts.push(`รอรับฟัง ${data.queueCounts.listeners}`);
+        if (data.counts.venters > 0) parts.push(`รอระบาย ${data.counts.venters}`);
+        if (data.counts.listeners > 0) parts.push(`รอรับฟัง ${data.counts.listeners}`);
         queueStats.innerHTML = parts.length
           ? `<span class="pulse-dot"></span><span>${escapeHtml(parts.join(' · '))}</span>`
           : `<span class="pulse-dot"></span><span>ระบบพร้อมจับคู่แบบเรียลไทม์</span>`;
       }
 
-      if (data.status === 'banned') {
+      if (data.banned) {
         waiting = false;
         stopWaitClock();
-        setNotice({ message: data.reason || 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งานชั่วคราว' });
-        showAlert(data.reason || 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งาน');
+        setNotice({ message: 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งานชั่วคราว' });
+        showAlert('บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งาน');
         syncUi();
         return;
       }
 
-      if (data.status === 'matched' && data.roomId) {
-        goToChat(data.roomId);
+      if (data.session && data.session.status === 'active' && data.session.roomId) {
+        goToChat(data.session.roomId);
         return;
       }
 
-      if (data.status === 'waiting') {
+      if (data.inQueue) {
         if (!waiting) {
           waiting = true;
           startWaitClock();
         }
         syncUi();
-      } else if (waiting && data.status === 'idle') {
+      } else if (waiting) {
         waiting = false;
         stopWaitClock();
         syncUi();
@@ -163,10 +162,10 @@
         body: { role, mood: role === 'venter' ? mood : null },
       });
       if (!res.ok) {
-        showAlert(res.data?.reason || res.data?.hint || 'ไม่สามารถเข้าคิวได้ กรุณาลองใหม่อีกครั้ง');
+        showAlert(res.data?.error === 'BANNED' ? 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งาน' : (res.data?.hint || 'ไม่สามารถเข้าคิวได้ กรุณาลองใหม่อีกครั้ง'));
         return;
       }
-      if (res.data.status === 'matched' && res.data.roomId) {
+      if (res.data.matched && res.data.roomId) {
         goToChat(res.data.roomId);
         return;
       }

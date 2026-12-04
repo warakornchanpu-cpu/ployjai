@@ -2,7 +2,6 @@
 (() => {
   const { pageUrl, escapeHtml, sound, soundMixerHtml, bindSoundButtons, openVoidModal } = window.PloiJai;
   const {
-    clientId,
     apiFetch,
     getSavedRoomId,
     setSavedRoomId,
@@ -27,7 +26,6 @@
   let lastTypingSentAt = 0;
   let icebreakerIdx = 0;
 
-  // Context-Aware Icebreakers matched to venter's mood
   const ICEBREAKERS = {
     เหนื่อย: [
       'วันนี้เจอกับอะไรมาบ้างเหรอ เล่าให้ฟังได้นะ ไม่ต้องเกรงใจเลย',
@@ -78,7 +76,7 @@
   let audioChunks = [];
   let recSeconds = 0;
   let recInterval = null;
-  let recAction = 'cancel'; // 'send' | 'cancel'
+  let recAction = 'cancel';
 
   const showVoiceError = (msg) => {
     if (!voiceErrorEl) return;
@@ -117,7 +115,6 @@
           mimeType ? { mimeType, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }
         );
       } catch {
-        // Fallback for iOS Safari / strict browsers that reject audioBitsPerSecond
         mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
       }
 
@@ -157,7 +154,7 @@
         }
       };
 
-      // Call start() WITHOUT timeslice for iOS Safari MP4 compatibility
+      // Start WITHOUT timeslice for iOS Safari MP4 compatibility
       mediaRecorder.start();
       if (msgForm) msgForm.classList.add('hidden');
       if (recBar) recBar.classList.remove('hidden');
@@ -177,18 +174,12 @@
   recCancelBtn?.addEventListener('click', () => stopRecording('cancel'));
   recSendBtn?.addEventListener('click', () => stopRecording('send'));
 
-  // Empathy glow overlay
-  const triggerEmpathyGlow = () => {
+  const triggerEmpathyGlow = (color = 'rgba(242, 181, 212, 0.25)') => {
     const glow = document.createElement('div');
     glow.className = 'empathy-glow';
+    glow.style.background = `radial-gradient(circle at center, ${color}, transparent 70%)`;
     document.body.appendChild(glow);
-    setTimeout(() => glow.remove(), 1100);
-  };
-
-  const formatTime = (ts) => {
-    try {
-      return new Date(ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    } catch { return ''; }
+    setTimeout(() => glow.remove(), 1400);
   };
 
   const renderMessages = (messages = []) => {
@@ -199,27 +190,28 @@
 
     if (messages.length > prevCount && prevCount > 0) {
       const latest = messages[messages.length - 1];
-      if (latest.senderId !== clientId && latest.type !== 'system') {
-        sound.playNotification(latest.type === 'empathy' ? 'empathy' : 'message');
-        if (latest.type === 'empathy') triggerEmpathyGlow();
+      if (latest.sender === 'partner') {
+        sound.playNotification('message');
+      } else if (latest.sender === 'empathy') {
+        sound.playNotification('empathy');
+        triggerEmpathyGlow(latest.glow?.color);
       }
     }
 
     messagesEl.innerHTML = messages.map((m) => {
-      if (m.type === 'system') {
+      if (m.sender === 'system') {
         return `<div class="msg-row system"><div class="bubble system">${escapeHtml(m.text)}</div></div>`;
       }
-      const isMe = m.senderId === clientId;
-      const side = isMe ? 'me' : 'partner';
-      if (m.type === 'empathy') {
+      if (m.sender === 'empathy') {
         return `
-          <div class="msg-row ${side}">
+          <div class="msg-row system">
             <div class="bubble empathy">${escapeHtml(m.text)}</div>
-            <div class="msg-time">${formatTime(m.createdAt)}</div>
+            <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
           </div>
         `;
       }
-      if (m.type === 'voice' && m.voiceId) {
+      const side = m.sender === 'me' ? 'me' : 'partner';
+      if (m.isVoice && m.voiceId) {
         const src = getVoiceUrl(roomId, m.voiceId);
         const dur = Number(m.durationSec || 0);
         return `
@@ -228,14 +220,14 @@
               <div style="font-size:0.75rem;opacity:0.85;margin-bottom:0.35rem">ข้อความเสียง (${dur} วิ) · ลบทันทีเมื่อปิดห้อง</div>
               <audio class="voice-audio" controls preload="metadata" src="${escapeHtml(src)}"></audio>
             </div>
-            <div class="msg-time">${formatTime(m.createdAt)}</div>
+            <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
           </div>
         `;
       }
       return `
         <div class="msg-row ${side}">
           <div class="bubble ${side}">${escapeHtml(m.text)}</div>
-          <div class="msg-time">${formatTime(m.createdAt)}</div>
+          <div class="msg-time">${escapeHtml(m.timestamp || '')}</div>
         </div>
       `;
     }).join('');
@@ -272,14 +264,14 @@
     }
   });
 
-  // Quick empathy buttons
+  // Quick empathy buttons (actionId: 'hug' | 'pat' | 'cocoa')
   document.querySelectorAll('[data-empathy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       if (roomClosed || !roomId) return;
-      const text = btn.dataset.empathy;
+      const actionId = btn.dataset.empathy;
       triggerEmpathyGlow();
       sound.playNotification('empathy');
-      await apiFetch('/api/chat/empathy', { method: 'POST', body: { roomId, text } });
+      await apiFetch('/api/chat/empathy', { method: 'POST', body: { roomId, actionId } });
       poller.trigger();
     });
   });
@@ -322,7 +314,7 @@
     exitModal?.classList.add('hidden');
     stopRecording('cancel');
     if (roomId && !roomClosed) {
-      await apiFetch('/api/chat/close', { method: 'POST', body: { roomId } });
+      await apiFetch('/api/room/close', { method: 'POST', body: { roomId } });
     }
     showClosedState('คุณได้จบการสนทนาแล้ว ข้อความและไฟล์เสียงทั้งหมดถูกลบออกจากระบบเรียบร้อย');
   });
@@ -339,12 +331,12 @@
   reportForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!roomId || roomClosed) return;
-    const reason = reportForm.querySelector('input[name="reason"]:checked')?.value || 'harassment';
+    const reasonId = reportForm.querySelector('input[name="reason"]:checked')?.value || 'harassment';
     stopRecording('cancel');
     reportModal?.classList.add('hidden');
-    await apiFetch('/api/chat/report', {
+    await apiFetch('/api/room/report', {
       method: 'POST',
-      body: { roomId, reason, note: reportNote?.value?.trim() || '' },
+      body: { roomId, reasonId, note: reportNote?.value?.trim() || '' },
     });
     showClosedState('ส่งรายงานเรียบร้อยแล้ว ระบบได้ปิดห้องสนทนาและบล็อกการจับคู่กับผู้ใช้นี้เพื่อความปลอดภัยของคุณ');
   });
@@ -363,45 +355,45 @@
     getUrl: () => (roomId ? `/api/poll?roomId=${encodeURIComponent(roomId)}` : '/api/poll'),
     isFast: () => !roomClosed,
     onData: (data) => {
-      if (data.status === 'banned') {
+      if (data.banned) {
         setSavedRoomId(null);
-        setNotice({ message: data.reason || 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งาน' });
+        setNotice({ message: 'บัญชีหรืออุปกรณ์นี้ถูกระงับการใช้งาน' });
         window.location.href = pageUrl('/');
         return;
       }
 
-      if (data.status === 'matched' && data.roomId) {
-        roomId = data.roomId;
+      const session = data.session;
+      if (session && session.status === 'active' && session.roomId) {
+        roomId = session.roomId;
         setSavedRoomId(roomId);
-        myRole = data.role;
-        venterMood = data.venterMood || null;
+        myRole = session.myRole;
+        venterMood = session.venterMood || null;
         if (partnerNameEl) {
-          partnerNameEl.textContent = myRole === 'venter' ? 'เพื่อนรับฟังนิรนาม' : 'ผู้ระบายนิรนาม';
+          partnerNameEl.textContent = session.partnerPersona || (myRole === 'venter' ? 'เพื่อนรับฟังนิรนาม' : 'ผู้ระบายนิรนาม');
         }
         if (partnerStatusEl) {
           partnerStatusEl.textContent = venterMood && myRole === 'listener'
             ? `กำลังรู้สึก #${venterMood} · ออนไลน์`
-            : 'ออนไลน์ · นิรนาม 100%';
+            : (session.partnerConnected ? 'ออนไลน์ · นิรนาม 100%' : 'คู่สนทนากำลังเชื่อมต่อ...');
         }
-        if (partnerDotEl) partnerDotEl.classList.remove('offline');
+        if (partnerDotEl) partnerDotEl.classList.toggle('offline', !session.partnerConnected);
         syncIcebreakerLabel();
         renderMessages(data.messages || []);
-        if (typingRow) typingRow.classList.toggle('hidden', !data.partnerTyping);
+        if (typingRow) typingRow.classList.toggle('hidden', !session.partnerTyping);
         return;
       }
 
-      if (data.status === 'closed') {
-        if (data.messages?.length) renderMessages(data.messages);
+      if (session && session.status === 'closed') {
         showClosedState(
-          data.closedReason || 'คู่สนทนาได้จบการสนทนาแล้ว ข้อความและไฟล์เสียงทั้งหมดถูกลบออกเรียบร้อย'
+          session.closedReason === 'timeout'
+            ? 'คู่สนทนาขาดการเชื่อมต่อเกินเวลา ระบบจึงปิดห้องและลบข้อความทั้งหมดแล้ว'
+            : 'คู่สนทนาได้จบการสนทนาแล้ว ข้อความและไฟล์เสียงทั้งหมดถูกลบออกเรียบร้อย'
         );
         return;
       }
 
-      if (data.status === 'idle' || data.status === 'waiting') {
-        setSavedRoomId(null);
-        window.location.href = pageUrl('/prechat');
-      }
+      setSavedRoomId(null);
+      window.location.href = pageUrl('/prechat');
     },
     onError: () => {
       if (partnerStatusEl && !roomClosed) partnerStatusEl.textContent = 'กำลังเชื่อมต่อใหม่...';

@@ -492,19 +492,19 @@ img {
 .hero-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
-  align-items: start;
+  gap: 1.5rem;
+  align-items: center;
+  padding-top: 1.5rem;
 }
 
 @media (min-width: 1024px) {
   .hero-grid {
     grid-template-columns: 7fr 5fr;
     column-gap: 2.25rem;
-    row-gap: 1.15rem;
+    padding-top: 2.25rem;
   }
   .hero-copy { grid-column: 1; grid-row: 1; }
-  .hero-scene { grid-column: 1; grid-row: 2; }
-  .hero-cta { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .cats-stage { grid-column: 2; grid-row: 1; }
 }
 
 .hero-title {

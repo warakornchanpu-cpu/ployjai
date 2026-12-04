@@ -59,9 +59,9 @@
 
         <!-- Quick Empathy & Context-Aware Icebreaker -->
         <div class="empathy-bar">
-          <button type="button" class="empathy-chip" data-empathy="ส่งกอดอุ่นๆ ให้นะ">ส่งกอด</button>
-          <button type="button" class="empathy-chip" data-empathy="ตบบ่าเบาๆ อยู่ตรงนี้นะ">ตบบ่าเบาๆ</button>
-          <button type="button" class="empathy-chip" data-empathy="ส่งโกโก้อุ่นๆ ให้พักใจนะ">ส่งโกโก้อุ่นๆ</button>
+          <button type="button" class="empathy-chip" data-empathy="hug">ส่งกอด</button>
+          <button type="button" class="empathy-chip" data-empathy="pat">ตบบ่าเบาๆ</button>
+          <button type="button" class="empathy-chip" data-empathy="cocoa">ส่งโกโก้อุ่นๆ</button>
           <button type="button" id="icebreaker-btn" class="empathy-chip" style="border-color:rgba(214,194,255,0.4);color:var(--accent-lilac)">
             <span id="icebreaker-label">สุ่มคำทักทาย</span>
           </button>
@@ -139,16 +139,16 @@
       </p>
       <form id="report-form" style="display:flex;flex-direction:column;gap:0.6rem">
         <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
-          <input type="radio" name="reason" value="harassment" checked /> คำหยาบคาย คุกคาม หรือใช้ถ้อยคำรุนแรง
+          <input type="radio" name="reason" value="harassment" checked /> คุกคามทางเพศ / ล่วงละเมิด
         </label>
         <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
-          <input type="radio" name="reason" value="sexual" /> เนื้อหาลามกอนาจาร หรือคุกคามทางเพศ
+          <input type="radio" name="reason" value="verbal_abuse" /> ใช้ถ้อยคำรุนแรง / ซ้ำเติม
         </label>
         <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
-          <input type="radio" name="reason" value="spam" /> สแปม โฆษณา หรือหลอกลวง
+          <input type="radio" name="reason" value="privacy_violation" /> ขอข้อมูลส่วนตัว / นัดพบภายนอก
         </label>
         <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.84rem;cursor:pointer">
-          <input type="radio" name="reason" value="other" /> พฤติกรรมไม่เหมาะสมอื่นๆ
+          <input type="radio" name="reason" value="spam" /> โฆษณา / สแปมก่อกวน
         </label>
         <textarea id="report-note" rows="2" maxlength="250" class="input-field" placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)" style="margin-top:0.25rem"></textarea>
         <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.4rem">

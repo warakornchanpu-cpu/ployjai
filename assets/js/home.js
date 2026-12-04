@@ -80,10 +80,11 @@
     isFast: () => false,
     onData: (data) => {
       if (!liveBadge) return;
+      const c = data.counts || data;
       const parts = [];
       if (data.activeRooms > 0) parts.push(`กำลังคุยอยู่ ${data.activeRooms} คู่`);
-      if (data.venters > 0) parts.push(`รอระบาย ${data.venters}`);
-      if (data.listeners > 0) parts.push(`รอรับฟัง ${data.listeners}`);
+      if (c.venters > 0) parts.push(`รอระบาย ${c.venters}`);
+      if (c.listeners > 0) parts.push(`รอรับฟัง ${c.listeners}`);
       liveBadge.textContent = parts.length ? parts.join(' · ') : 'พร้อมรับฟังคุณตลอด 24 ชม.';
     },
     onError: () => {
