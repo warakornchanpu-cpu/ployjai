@@ -1,6 +1,6 @@
 // PloiJai (ปล่อยใจ) — Home Page Controller
 (() => {
-  const { renderNavbar, renderFooter, pageUrl, imgUrl, sound, openVoidModal, escapeHtml } = window.PloiJai;
+  const { renderNavbar, renderFooter, pageUrl, sound, openVoidModal, escapeHtml } = window.PloiJai;
   const { getRole, setRole, getMood, setMood, popNotice, createPoller } = window.PloiJaiClient;
 
   renderNavbar('home');
@@ -92,62 +92,111 @@
     },
   });
 
-  // Companion Cats interactive stage
-  const catsImg = document.getElementById('cats-img');
+  // Cozy Tea & Lamp Interactive Corner (Lamp + 4-4-6 Breathing + Comfort Note Jar)
+  const cozyStage = document.getElementById('cozy-stage');
   const lampBtn = document.getElementById('lamp-btn');
-  const moonBtn = document.getElementById('moon-btn');
-  const rainBtn = document.getElementById('rain-btn');
-  const rainOverlay = document.getElementById('rain-overlay');
-  const moonQuoteEl = document.getElementById('moon-quote');
+  const breatheBtn = document.getElementById('breathe-btn');
+  const jarBtn = document.getElementById('jar-btn');
+  const noteCard = document.getElementById('note-card');
+  const breatheOverlay = document.getElementById('breathe-overlay');
+  const breatheRing = document.getElementById('breathe-ring');
+  const breatheCount = document.getElementById('breathe-count');
+  const breathePhase = document.getElementById('breathe-phase');
 
-  let lampOn = false;
+  // 1. Warm Table Lamp (pure CSS lighting, zero image-swap flicker)
+  let lampOn = true;
   lampBtn?.addEventListener('click', () => {
     lampOn = !lampOn;
-    if (catsImg) catsImg.src = imgUrl(lampOn ? 'lofi-cats-lit.webp' : 'lofi-cats-dark.webp');
+    cozyStage?.classList.toggle('lamp-off', !lampOn);
     lampBtn.classList.toggle('active-lofi', lampOn);
     lampBtn.setAttribute('aria-pressed', String(lampOn));
     sound.playLampClick(lampOn);
   });
 
-  const quotes = [
+  // 2. Comfort Note Jar (non-repeating warm Thai notes)
+  const notes = [
     'วันนี้คุณเก่งมากแล้วนะ ที่ผ่านมาได้จนถึงตรงนี้',
-    'ไม่เป็นไรเลยถ้าวันนี้จะรู้สึกเหนื่อย พักหายใจสักครู่ก่อนนะ',
-    'ท้องฟ้ายามค่ำคืนไม่เคยเร่งให้ใครต้องเข้มแข็งตลอดเวลา',
+    'ไม่เป็นไรเลยถ้าวันนี้จะรู้สึกเหนื่อย พักวางทุกอย่างลงก่อนนะ',
+    'คุณไม่จำเป็นต้องเข้มแข็งตลอดเวลา อ่อนแอบ้างก็ได้',
     'บางความรู้สึกแค่ได้เล่าออกมาให้ใครสักคนฟัง ก็เบาลงไปครึ่งหนึ่งแล้ว',
-    'คุณไม่จำเป็นต้องแบกทุกอย่างไว้คนเดียวคืนนี้นะ',
+    'ค่อยๆ ไปทีละก้าวก็พอนะ ไม่ต้องรีบเก่งกว่าเมื่อวานทุกวันก็ได้',
+    'คืนนี้ดื่มน้ำอุ่นๆ หายใจลึกๆ แล้วอนุญาตให้ตัวเองได้พักนะ',
   ];
-  let quoteIdx = 0;
-  let quoteTimer = null;
+  let noteIdx = 0;
+  let noteTimer = null;
 
-  moonBtn?.addEventListener('click', () => {
+  const hideNote = () => {
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    noteCard?.classList.add('hidden');
+  };
+
+  noteCard?.addEventListener('click', hideNote);
+
+  jarBtn?.addEventListener('click', () => {
+    stopBreathing();
     sound.playCelestialChime();
-    if (!moonQuoteEl) return;
-    moonQuoteEl.textContent = `“${quotes[quoteIdx++ % quotes.length]}”`;
-    moonQuoteEl.classList.remove('hidden');
-    if (quoteTimer) clearTimeout(quoteTimer);
-    quoteTimer = setTimeout(() => moonQuoteEl.classList.add('hidden'), 5500);
+    if (!noteCard) return;
+    noteCard.textContent = `“${notes[noteIdx++ % notes.length]}”`;
+    noteCard.classList.remove('hidden');
+    if (noteTimer) clearTimeout(noteTimer);
+    noteTimer = setTimeout(hideNote, 6000);
   });
 
-  const syncRainStage = (on) => {
-    if (rainOverlay) rainOverlay.classList.toggle('hidden', !on);
-    if (rainBtn) {
-      rainBtn.classList.toggle('active-rain', on);
-      rainBtn.setAttribute('aria-pressed', String(on));
+  // 3. Calm 4-4-6 Breathing Exercise
+  const PHASES = [
+    { cls: 'inhale', label: 'หายใจเข้าช้าๆ', secs: 4 },
+    { cls: 'hold', label: 'กลั้นไว้เบาๆ', secs: 4 },
+    { cls: 'exhale', label: 'ผ่อนลมหายใจออกช้าๆ', secs: 6 },
+  ];
+  let breathing = false;
+  let breatheTimer = null;
+  let phaseIdx = 0;
+  let remaining = 4;
+
+  const renderBreath = () => {
+    const p = PHASES[phaseIdx];
+    if (breatheRing) breatheRing.className = `breathe-ring ${p.cls}`;
+    if (breathePhase) breathePhase.textContent = p.label;
+    if (breatheCount) breatheCount.textContent = String(remaining);
+  };
+
+  const stopBreathing = () => {
+    breathing = false;
+    if (breatheTimer) { clearInterval(breatheTimer); breatheTimer = null; }
+    breatheOverlay?.classList.add('hidden');
+    if (breatheBtn) {
+      breatheBtn.classList.remove('active-rain');
+      breatheBtn.setAttribute('aria-pressed', 'false');
     }
   };
 
-  rainBtn?.addEventListener('click', () => {
-    const next = !sound.rainEnabled;
-    sound.setRain(next);
-    // Sync navbar mixer buttons too
-    document.querySelectorAll('[data-sound="rain"]').forEach((b) => {
-      b.classList.toggle('active-rain', next);
-      b.setAttribute('aria-pressed', String(next));
-    });
-    syncRainStage(next);
+  const startBreathing = () => {
+    hideNote();
+    breathing = true;
+    phaseIdx = 0;
+    remaining = PHASES[0].secs;
+    breatheOverlay?.classList.remove('hidden');
+    if (breatheBtn) {
+      breatheBtn.classList.add('active-rain');
+      breatheBtn.setAttribute('aria-pressed', 'true');
+    }
+    sound.playTone([396, 528], 0.5, 'sine', 0.045);
+    renderBreath();
+    breatheTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        phaseIdx = (phaseIdx + 1) % PHASES.length;
+        remaining = PHASES[phaseIdx].secs;
+        if (phaseIdx === 0) sound.playTone([396, 528], 0.5, 'sine', 0.04);
+      }
+      renderBreath();
+    }, 1000);
+  };
+
+  breatheBtn?.addEventListener('click', () => {
+    if (breathing) stopBreathing();
+    else startBreathing();
   });
 
-  window.addEventListener('ploijai:sound', (e) => {
-    syncRainStage(Boolean(e.detail?.rain));
-  });
+  window.addEventListener('pagehide', stopBreathing);
 })();

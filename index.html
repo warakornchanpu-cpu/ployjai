@@ -94,24 +94,35 @@
         </div>
       </div>
 
-      <!-- Companion Cats Interactive Sanctuary -->
-      <div class="cats-stage glass-card hero-rise-delay">
-        <img id="cats-img" src="assets/images/lofi-cats-dark.webp" alt="แมวสองตัวนั่งมองท้องฟ้ายามค่ำคืนเป็นเพื่อนคุณ" />
-        <div id="rain-overlay" class="rain-overlay hidden" aria-hidden="true"></div>
-        <div class="stage-caption" aria-hidden="true">มุมพักใจยามค่ำคืน</div>
-        <div id="moon-quote" class="moon-quote hidden" role="status"></div>
+      <!-- Cozy Tea & Lamp Interactive Corner -->
+      <div class="cozy-stage glass-card hero-rise-delay" id="cozy-stage">
+        <img id="cozy-img" src="assets/images/cozy-corner.jpg" alt="มุมพักใจอาร์มแชร์ โต๊ะไม้ แก้วโกโก้อุ่น โคมไฟ และขวดโหลโน้ตกำลังใจ" />
+        <div id="lamp-ambient" class="lamp-ambient" aria-hidden="true"></div>
+        <div class="stage-caption" aria-hidden="true">มุมพักใจของ PloiJai</div>
+
+        <!-- Comfort Note Jar Card -->
+        <div id="note-card" class="note-card hidden" role="status" title="คลิกเพื่อปิด"></div>
+
+        <!-- 4-4-6 Breathing Overlay -->
+        <div id="breathe-overlay" class="breathe-overlay hidden" role="status" aria-live="polite">
+          <div id="breathe-ring" class="breathe-ring">
+            <span id="breathe-count" class="breathe-count">4</span>
+          </div>
+          <div id="breathe-phase" class="breathe-phase">หายใจเข้าช้าๆ</div>
+        </div>
+
         <div class="stage-dock">
-          <button type="button" id="lamp-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดโคมไฟ">
+          <button type="button" id="lamp-btn" class="stage-btn active-lofi" aria-pressed="true" title="เปิด/ปิดโคมไฟอุ่น">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
             <span>โคมไฟ</span>
           </button>
-          <button type="button" id="moon-btn" class="stage-btn" title="รับข้อความปลอบใจ">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <span>พระจันทร์</span>
+          <button type="button" id="breathe-btn" class="stage-btn" aria-pressed="false" title="ฝึกหายใจผ่อนคลาย 4-4-6">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+            <span>พักหายใจ</span>
           </button>
-          <button type="button" id="rain-btn" class="stage-btn" aria-pressed="false" title="เปิด/ปิดฝนตก">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
-            <span>ฝนตก</span>
+          <button type="button" id="jar-btn" class="stage-btn" title="สุ่มหยิบโน้ตกำลังใจจากขวดโหล">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3Z"/></svg>
+            <span>ขวดโหลโน้ต</span>
           </button>
         </div>
       </div>
